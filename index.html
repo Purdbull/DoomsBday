@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moritz' Doomsday-Geburtstag</title>
+<meta name="claude:search" content="Einladung zu einer Geburtstagsfeier mit Essen und anschließendem Kinoabend im Europa-Park, gestaltet wie ein düsteres Kinoplakat mit einer Einsatzakte auf Papier darunter. Gäste sehen den grünen Dresscode als Farbmuster, den Ablauf, ein Fahrgemeinschafts-Board und ein kleines Pixel-Jump-'n'-Run.">
+<style>
+/* VOICE: Kinoplakat und Einsatzakte: trocken, dramatisch, mit Augenzwinkern
+   IDEA: ein Endzeit-Filmplakat, darunter die getippte Geheimakte zum Einsatz
+   PICTURE: Pixel-Moritz von hinten auf einem Grat, vor ihm zerbricht ein grüner Mond über dem Freizeitpark
+   COLOUR+TYPE: Nachtoliv, Umhanggrün, Knochenpapier, Stempelgrün; Anton, League Gothic, Courier Prime
+   LAYOUT: Plakat hochkant, Akte als Papierbogen, Tab-Leiste unten, drei Ansichten */
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"League Gothic";src:url(fonts/league-gothic-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Muellerhoff;src:url(fonts/herr-von-muellerhoff-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Silkscreen;src:url(fonts/silkscreen-latin-400-normal.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--night:#0a0d0a;--iron:#161b16;--line:#2b332b;--moss:#3d5a3f;--cloak:#4d7a49;--pale:#b4cda5;--paper:#dfdccb;--paper2:#cfccb8;--ink:#1d211c;--ink2:#545a51;--stamp:#2f5f3d;--fd:Anton,Impact,"Arial Narrow",sans-serif;--fb:"League Gothic","Arial Narrow",Impact,sans-serif;--ft:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--paper);font:17px/1.55 var(--ft);overflow-x:clip;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{margin:0;font-weight:400;line-height:1}
+p{margin:0 0 .9em}
+a{color:inherit}
+[hidden]{display:none!important}
+.view{display:none}.view.on{display:block}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px 8px;border:2px solid var(--ink);border-radius:2px;background:var(--ink);color:var(--paper);font:24px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--cloak);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= BRIEFING ================= -->
+<section class="view on" id="v-start">
+<style>
+.wall{padding:0 0 clamp(24px,5vw,56px)}
+.poster{position:relative;max-width:640px;margin:0 auto;background:#070907;overflow:hidden}
+@media(min-width:700px){.wall{padding-top:40px}.poster{box-shadow:0 0 0 1px #1f241f,0 0 0 12px #030403,0 0 0 13px #2a302a}}
+.art{position:relative;aspect-ratio:600/700}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero{position:absolute;left:50%;bottom:14.5%;height:23%;transform:translateX(-50%);image-rendering:pixelated;filter:brightness(.82) contrast(1.08)}
+.fog{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(to bottom,transparent,#070907 88%)}
+.tagline{position:absolute;top:5.5%;left:0;right:0;text-align:center;font:clamp(16px,4.2vw,23px)/1.15 var(--fb);letter-spacing:.14em;color:#c9d4bd;text-transform:uppercase;padding:0 8%}
+.ptype{position:relative;text-align:center;padding:0 6% 30px;margin-top:-9%}
+.pre{font:clamp(15px,3.6vw,20px)/1 var(--fb);letter-spacing:.32em;color:#9aa695;text-transform:uppercase;margin-bottom:6px}
+.poster h1{font:clamp(104px,31vw,196px)/.86 var(--fd);letter-spacing:.01em;color:#e4e1cf;text-transform:uppercase}
+.sub{font:clamp(19px,4.6vw,28px)/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--pale);margin:12px 0 20px}
+.date{display:flex;justify-content:center;align-items:center;gap:14px;border-top:1px solid #343c33;border-bottom:1px solid #343c33;padding:12px 0 10px;margin:0 auto 14px;max-width:460px}
+.date b{font:400 clamp(44px,11vw,64px)/1 var(--fd);color:var(--paper);letter-spacing:.02em}
+.date span{font:clamp(18px,4.2vw,24px)/1.05 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:#aab4a3;text-align:left}
+.cd{font:clamp(20px,5vw,26px)/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:#aab4a3;margin-bottom:22px}
+.cd b,.cd i{font-style:normal;font-weight:400;color:var(--paper);font-variant-numeric:tabular-nums}
+.billing{font:clamp(13.5px,3.3vw,17px)/1.12 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:#7f8a7b;max-width:520px;margin:0 auto;text-wrap:balance}
+.billing small{font-size:.72em;letter-spacing:.1em;color:#5f695c}
+.billing b{font-weight:400;color:#a9b3a3;font-size:1.18em}
+@media(min-width:900px){
+  .wall{padding:32px 24px 44px}
+  .poster{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);height:min(780px,calc(100svh - 110px));min-height:620px}
+  .art{aspect-ratio:auto;height:100%}
+  .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,#070907)}
+  .fog{height:20%}
+  .ptype{margin-top:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:36px 44px 36px 16px}
+  .poster h1{font-size:clamp(130px,12vw,176px)}
+  .tagline{font-size:22px}
+}
+.rating{display:inline-block;margin-top:14px;border:1px solid #5f695c;padding:3px 7px 1px;font:13px/1 var(--fb);letter-spacing:.12em;color:#7f8a7b}
+</style>
+<div class="wall">
+  <header class="poster">
+    <div class="art" role="img" aria-label="Pixel-Moritz von hinten im grünen Umhang auf einem Felsgrat. Vor ihm zerbricht ein riesiger grüner Mond über der Silhouette eines Freizeitparks.">
+      <svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050705"/><stop offset=".45" stop-color="#121a13"/><stop offset=".72" stop-color="#2c3d2d"/><stop offset=".84" stop-color="#4a5f48"/><stop offset="1" stop-color="#1a211a"/></linearGradient>
+          <radialGradient id="moon" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d2dcc3"/><stop offset=".35" stop-color="#93a889"/><stop offset=".75" stop-color="#4d6449"/><stop offset="1" stop-color="#26332596"/></radialGradient>
+          <radialGradient id="moonShade" cx=".75" cy=".8" r=".7"><stop offset="0" stop-color="#0b100b" stop-opacity=".75"/><stop offset="1" stop-color="#0b100b" stop-opacity="0"/></radialGradient>
+          <filter id="smoke" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .03  0 0 0 0 .05  0 0 0 0 .035  3.4 0 0 0 -1.25"/></filter>
+          <filter id="haze" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".004 .03" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .64  0 0 0 0 .5  2.2 0 0 0 -.95"/></filter>
+          <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+          <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="fadeBoth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mDown"><rect width="600" height="460" fill="url(#fadeDown)"/></mask><mask id="mBoth"><rect y="360" width="600" height="220" fill="url(#fadeBoth)"/></mask><clipPath id="moonClip"><circle r="196"/></clipPath>
+          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0c0" stop-opacity="0"/><stop offset="1" stop-color="#cfe0c0" stop-opacity=".16"/></linearGradient>
+        </defs>
+        <rect width="600" height="700" fill="url(#sky)"/>
+        <g fill="#c8d2bd"><circle cx="60" cy="40" r=".9"/><circle cx="140" cy="96" r=".7"/><circle cx="520" cy="60" r="1"/><circle cx="560" cy="150" r=".7"/><circle cx="35" cy="180" r=".8"/><circle cx="250" cy="30" r=".7"/><circle cx="455" cy="22" r=".8"/></g>
+        <!-- Mond -->
+        <g transform="translate(372 300)">
+          <circle r="196" fill="url(#moon)"/>
+          <g fill="#3e5239" opacity=".55"><ellipse cx="-70" cy="-40" rx="34" ry="28"/><ellipse cx="40" cy="60" rx="52" ry="40"/><ellipse cx="-20" cy="110" rx="22" ry="17"/><ellipse cx="90" cy="-90" rx="18" ry="15"/><ellipse cx="-120" cy="50" rx="16" ry="20"/></g>
+          <circle r="196" fill="url(#moonShade)"/>
+          <g clip-path="url(#moonClip)" fill="none" stroke-linejoin="bevel" stroke-linecap="round">
+            <g stroke="#0a0e0a"><path stroke-width="6" d="M-210 -70 L-150 -58 L-118 -30 L-86 -36 L-52 -12 L-20 -20 L8 12 L34 4 L60 34 L98 40 L118 70 L160 82 L210 120"/><path stroke-width="4" d="M8 12 L-4 46 L14 70 L0 104 L18 140 L6 210"/><path stroke-width="3" d="M-86 -36 L-96 -80 L-74 -112 L-84 -150 L-60 -210"/><path stroke-width="3" d="M98 40 L126 10 L150 16 L170 -20 L210 -40"/><path stroke-width="2" d="M-52 -12 L-60 20 L-90 40"/><path stroke-width="2" d="M60 34 L56 70 L80 96"/><path stroke-width="2" d="M-150 -58 L-160 -20"/><path stroke-width="1.6" d="M150 16 L168 46"/></g>
+            <g stroke="#e3ecd4" stroke-width="1" opacity=".8"><path d="M-210 -73 L-150 -61 L-118 -33 L-86 -39 L-52 -15 L-20 -23 L8 9 L34 1 L60 31 L98 37 L118 67 L160 79 L210 117"/><path d="M5 12 L-7 46 L11 70 L-3 104 L15 140"/><path d="M-89 -36 L-99 -80 L-77 -112 L-87 -150"/></g>
+          </g>
+          <g fill="#0c110c"><path d="M196 -8 l22 -10 l6 14 l-16 12z"/><path d="M178 124 l16 -2 l4 12 l-14 6z"/><path d="M-196 20 l-18 -6 l-4 12 l14 6z"/></g>
+        </g>
+        <g fill="#0d120d"><path d="M240 150 l9 -3 l3 8 l-8 4z"/><path d="M560 300 l7 -2 l2 6 l-6 3z"/><path d="M150 260 l5 -2 l2 5 l-5 2z"/></g>
+        
+        <rect width="600" height="460" filter="url(#smoke)" mask="url(#mDown)"/>
+        <rect y="360" width="600" height="220" filter="url(#haze)" opacity=".5" mask="url(#mBoth)"/>
+        <!-- Lichtkegel vom Mond -->
+        <polygon points="250,300 350,300 430,600 170,600" fill="url(#beam)"/>
+        <!-- Freizeitpark-Silhouette -->
+        <g fill="#0f150f">
+          <path d="M0 560 L0 520 Q40 470 80 512 T160 500 Q200 420 238 506 L260 520 L260 560z"/>
+          <rect x="452" y="380" width="12" height="190"/><rect x="446" y="372" width="24" height="10"/><rect x="449" y="430" width="18" height="12"/>
+          <circle cx="540" cy="478" r="52" fill="none" stroke="#0f150f" stroke-width="4"/>
+          <g stroke="#0f150f" stroke-width="2"><path d="M540 426V530M488 478H592M503 441l74 74M577 441l-74 74"/></g>
+          <path d="M520 560 L540 478 L560 560z"/>
+          <path d="M300 560 Q330 470 360 530 Q390 590 420 510 L440 560z"/>
+        </g>
+        <g stroke="#0f150f" stroke-width="2"><path d="M40 560V506M80 560V512M120 560V506M160 560V500M200 560V460M228 560V500"/><path d="M330 560V490M360 560V530M400 560V528"/></g>
+        <rect y="548" width="600" height="40" fill="#0f150f"/>
+        <g fill="#6f8462"><rect x="456" y="398" width="4" height="3"/><rect x="537" y="474" width="6" height="6"/></g>
+        <!-- Grat im Vordergrund -->
+        <path d="M0 610 L90 596 L150 604 L222 578 L262 586 L300 572 L338 584 L380 580 L452 598 L520 592 L600 606 L600 700 L0 700z" fill="#060806"/>
+        <path d="M222 578 L262 586 L300 572 L338 584 L380 580" fill="none" stroke="#7f9675" stroke-width="1.4" opacity=".7" filter="url(#rough)"/>
+      </svg>
+      <img class="hero" src="spr/mor_back0.png" alt="">
+      <div class="fog"></div>
+      <p class="tagline">Moritz wird älter. Die Welt geht unter.<br>Doom befiehlt: vorher wird gegessen.</p>
+    </div>
+    <div class="ptype">
+      <p class="pre">Doktor Doom präsentiert</p>
+      <h1>Moritz</h1>
+      <p class="sub">Der Geburtstag vorm Weltuntergang</p>
+      <div class="date"><b>22.12.</b><span>Dienstag<br>Essen · Kino</span></div>
+      <p class="cd" id="cd" aria-live="off"><span id="cdPre">Noch</span> <b id="cdD">–</b> <span id="cdLbl">Tage</span> <i id="cdH">00</i>:<i id="cdM">00</i>:<i id="cdS">00</i></p>
+      <p class="billing">
+        <small>auf Befehl von</small> <b>Victor von Doom</b> <small>eine</small> <b>Geburtstagsfeier</b> <small>bei Moritz in</small> <b>Riegel am Kaiserstuhl</b>
+        <small>Essen ab</small> <b class="tE"></b> <small>Abfahrt</small> <b class="tA"></b>
+        <small>Treffpunkt</small> Haupteingang Europa-Park <b class="tT"></b>
+        <small>Film</small> <b>Avengers: Doomsday</b> <small>um</small> <b>20:00</b> <small>im</small> Magic Cinema 4D
+        <small>danach</small> <b>Anstoßen in der Hotelbar</b> <small>Dresscode</small> <b>Grün</b> <small>Fahrten &amp; Spiel auf dieser Seite</small>
+      </p>
+      <span class="rating">Freigegeben durch Latveria</span>
+    </div>
+  </header>
+</div>
+
+<style>
+.dossier{position:relative;max-width:880px;margin:0 auto clamp(30px,6vw,70px);background:var(--paper);color:var(--ink);padding:clamp(26px,6vw,64px) clamp(18px,6vw,64px) clamp(30px,6vw,60px);box-shadow:0 1px 0 #fff4 inset,0 18px 30px -18px #000}
+.dossier::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .9' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .53 0 0 0 0 .44 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+@media(min-width:900px){.dossier{transform:rotate(-.35deg)}}
+.dossier>*{position:relative}
+.fileh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
+.fileh p{margin:0;font-size:15px;line-height:1.5}
+@media(max-width:600px){.fileh{grid-template-columns:1fr}.stamp{justify-self:end;margin-top:-4px;font-size:24px}.dossier{font-size:15.5px}}
+.fileh strong{font-size:18px}
+.stamp{font:clamp(26px,6vw,38px)/1 var(--fb);letter-spacing:.08em;color:var(--stamp);border:4px double var(--stamp);padding:8px 12px 4px;transform:rotate(7deg);text-transform:uppercase;opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence baseFrequency='.5' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence baseFrequency='.5' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");white-space:nowrap;margin-top:6px}
+.redact{display:inline;background:var(--ink);color:var(--ink);cursor:pointer;padding:0 2px;border:0;font:inherit}
+.redact.open{background:transparent;color:var(--ink);text-decoration:line-through}
+.anl{padding-top:clamp(30px,6vw,52px)}
+.anl h2{font:clamp(38px,8vw,58px)/.95 var(--fd);text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px}
+.anl h2 small{display:block;font:clamp(16px,3.6vw,20px)/1.2 var(--fb);letter-spacing:.18em;color:var(--ink2);margin-bottom:6px}
+.anl>p{max-width:60ch}
+</style>
+<article class="dossier" id="akte">
+  <div class="fileh">
+    <p><strong>AKTE 22/12 · BEFEHL AUS LATVERIA</strong><br>An: alle, die Moritz eingeladen hat<br>Von: Doktor Victor von Doom<br>Betreff: Moritz' Geburtstag, Essen, Weltuntergang<br>Hinweis: Wer im Kino spoilert, den bestraft Doom mit <button class="redact" type="button" id="redact" aria-label="Geschwärzte Stelle aufdecken">Heimweg zu Fuß</button>.</p>
+    <div class="stamp">Streng geheim</div>
+  </div>
+
+  <style>
+  .pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2.4vw,22px);margin:26px 0 6px}
+  .sw{appearance:none;border:0;padding:6px 6px 10px;background:#f1eee0;box-shadow:0 1px 2px #0003,0 6px 10px -8px #0006;cursor:pointer;text-align:left;font:inherit;color:var(--ink);position:relative;transition:transform .15s}
+  .sw:nth-child(1){transform:rotate(-2deg)}.sw:nth-child(2){transform:rotate(1.4deg)}.sw:nth-child(3){transform:rotate(-.8deg)}.sw:nth-child(4){transform:rotate(2deg)}.sw:nth-child(5){transform:rotate(-1.5deg)}.sw:nth-child(6){transform:rotate(1deg)}
+  .sw::before{content:"";position:absolute;top:-9px;left:50%;width:46px;height:18px;transform:translateX(-50%) rotate(-3deg);background:#c9c2a3c0;box-shadow:0 1px 1px #0002}
+  .sw .chip{aspect-ratio:1/1.05;display:block}
+  .sw b{display:block;font:700 14px/1.2 var(--ft);margin-top:8px;overflow-wrap:anywhere;hyphens:auto}
+  .sw code{font:13px var(--ft);color:var(--ink2)}
+  .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:4px}
+  .swdet{font-size:17px;margin:22px 0 0;max-width:62ch;min-height:3.2em}
+  .swdet b{text-transform:uppercase}
+  @media(max-width:700px){.pal{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}}
+  .check{margin-top:30px;border-top:1px dashed #8a8774;padding-top:20px}
+  .check h3{font:26px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+  .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;margin-bottom:16px}
+  .boxes button{appearance:none;background:none;border:0;padding:8px 0;min-height:44px;font:16px/1.2 var(--ft);color:var(--ink);text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .boxes button i{font-style:normal;font-weight:700;white-space:nowrap}
+  @media(max-width:700px){.boxes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .meter{font:700 17px/1.4 var(--ft);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+  .meter .bar{letter-spacing:-.05em;color:var(--stamp)}
+  .notes{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:64ch}
+  .notes li{padding-left:22px;text-indent:-22px}
+  .notes li::before{content:"–";display:inline-block;width:22px;text-indent:0}
+  </style>
+  <section class="anl" id="dresscode">
+    <h2><small>Anlage A</small>Tarnung: Grün</h2>
+    <p>Doom trägt Grün. Ihr tragt Grün. Mindestens ein Teil ist Pflicht, sonst wird Doom ungehalten. Schwarz und Metall gestattet Doom als Begleitung. Tippt ein Muster an.</p>
+    <div class="pal" id="pal" role="group" aria-label="Dresscode-Farbmuster"></div>
+    <p class="swdet" id="swdet" aria-live="polite"></p>
+    <div class="check">
+      <h3>Tarnungs-Check</h3>
+      <div class="boxes" id="chips"></div>
+      <div class="meter"><span>Tarnwert</span><span class="bar" id="meterBar">□□□□□□□□□□</span><span id="pct">0 %</span><span id="verdict">Noch kein Grün. Ein Teil ist Pflicht.</span></div>
+    </div>
+    <ul class="notes">
+      <li>Zieht euch warm an. Doom friert nie, ihr schon: Vom Parkplatz geht es zu Fuß über den Haupteingang bis zum Kino.</li>
+      <li>Leuchten ist erlaubt: Neon, Glitzer, Knicklichter, grüner Nagellack. Doom ist großzügig.</li>
+      <li>Mitbringen müsst ihr nichts. Hunger reicht, um den Rest kümmert sich Doom.</li>
+    </ul>
+  </section>
+
+  <style>
+  .log{list-style:none;margin:26px 0 0;padding:0}
+  .log li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px dashed #8a8774}
+  .log li:last-child{border-bottom:1px dashed #8a8774}
+  .log time{font:clamp(34px,7vw,44px)/.9 var(--fd);letter-spacing:.01em;white-space:nowrap}
+  .log time small{display:block;font:15px/1.4 var(--fb);letter-spacing:.14em;color:var(--ink2);text-transform:uppercase;margin-top:6px}
+  .log h3{font:700 18px/1.3 var(--ft);text-transform:uppercase;margin-bottom:4px}
+  .log p{margin:0}
+  .log li.main time{color:var(--stamp)}
+  .log li.main h3{font:clamp(28px,6vw,38px)/1 var(--fd);text-transform:uppercase;margin-bottom:6px}
+  @media(max-width:600px){.log li{grid-template-columns:86px minmax(0,1fr);gap:14px}}
+  .form-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:28px 0 0}
+  .form-facts div{display:flex;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid #b9b5a0}
+  .form-facts dt{font:15px/1.3 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);flex:none;width:96px}
+  .form-facts dd{margin:0;font-weight:700}
+  @media(max-width:700px){.form-facts{grid-template-columns:1fr}}
+  </style>
+  <section class="anl" id="ablauf">
+    <h2><small>Anlage B</small>Ablauf am 22.12.</h2>
+    <p>Ein Dienstagabend in fünf Phasen. Wer später kommt, stößt am Haupteingang dazu. Doom wartet nicht.</p>
+    <ol class="log">
+      <li><time><span class="tE"></span><small>Phase 1</small></time><div><h3>Ankommen und essen</h3><p>Bei Moritz in Riegel am Kaiserstuhl. Erst wird gegessen, dann rückt ihr aus.</p></div></li>
+      <li><time><span class="tA"></span><small>Phase 2</small></time><div><h3>Abfahrt nach Rust</h3><p>In Fahrgemeinschaften Richtung Europa-Park, knapp 20 Minuten. <a href="#fahrten">Platz finden</a></p></div></li>
+      <li><time><span class="tT"></span><small>Phase 3</small></time><div><h3>Treffpunkt Haupteingang</h3><p>Kinogäste parken kostenlos direkt am Haupteingang. Einlass ins Kino über den Haupteingang, 30 Minuten vor Filmbeginn.</p></div></li>
+      <li class="main"><time>20:00<small>Phase 4</small></time><div><h3>Avengers: Doomsday</h3><p>Magic Cinema 4D im Französischen Themenbereich. 3D, Dolby Atmos, deutsch, 165 Minuten.</p></div></li>
+      <li><time>23:00<small>Phase 5 · ca.</small></time><div><h3>Anstoßen in der Hotelbar</h3><p>Nach dem Abspann geht es in eine Hotelbar im Europa-Park. Doom erhebt das Glas auf Moritz. Danach fahren alle heim, mit derselben Fahrgemeinschaft, Drop-offs wie eingetragen.</p></div></li>
+    </ol>
+    <dl class="form-facts">
+      <div><dt>Datum</dt><dd>Dienstag, 22.12.2026</dd></div>
+      <div><dt>Essen</dt><dd>Bei Moritz in Riegel</dd></div>
+      <div><dt>Kino</dt><dd>Magic Cinema 4D, Europa-Park</dd></div>
+      <div><dt>Parken</dt><dd>Kostenlos am Haupteingang</dd></div>
+      <div><dt>Danach</dt><dd>Hotelbar, dann Heimfahrt</dd></div>
+      <div><dt>Dresscode</dt><dd>Grün, auf Befehl</dd></div>
+    </dl>
+  </section>
+
+  <style>
+  .orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:22px}
+  .orders a{display:block;text-decoration:none;padding:18px 0 16px;border-top:2px solid var(--ink)}
+  .orders a b{display:block;font:clamp(30px,6vw,40px)/1 var(--fd);text-transform:uppercase}
+  .orders a span{display:block;margin-top:6px;color:var(--ink2)}
+  .orders a:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+  @media(max-width:700px){.orders{grid-template-columns:1fr}}
+  .sign{margin-top:40px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .sign>div{display:flex;flex-direction:column}.sig{font:clamp(44px,9vw,60px)/1 Muellerhoff,cursive;color:#1f4a2c;transform:rotate(-4deg);transform-origin:left bottom;margin:0 0 6px 4px;white-space:nowrap}.sign small{font-size:14px;color:var(--ink2)}
+  </style>
+  <section class="anl">
+    <h2><small>Anlage C</small>Weitere Befehle</h2>
+    <nav class="orders" aria-label="Unterseiten">
+      <a href="#fahrten"><b>Fahrgemeinschaften</b><span>Doom ordnet die Transporte. Plätze anbieten oder mitfahren.</span></a>
+      <a href="#spiel"><b>Moritz ins Kino bringen</b><span>Das Mini-Game. Doom hat Hindernisse gelegt.</span></a>
+    </nav>
+    <div class="sign"><span>gez.</span><div><span class="sig">Victor von Doom</span><small>Doktor Victor von Doom · Herrscher von Latveria</small></div></div>
+  </section>
+</article>
+</section>
+
+<!-- ================= FAHRTEN ================= -->
+<section class="view" id="v-fahrten">
+<style>
+.dark-head{max-width:880px;margin:0 auto;padding:clamp(28px,6vw,56px) clamp(18px,5vw,40px) 22px}
+.dark-head .pre{text-align:left;margin-bottom:10px}
+.dark-head h2{font:clamp(56px,14vw,104px)/.88 var(--fd);text-transform:uppercase;color:var(--paper)}
+.dark-head p{color:#aab4a3;max-width:60ch;margin:14px 0 0}
+.sheet{position:relative;max-width:880px;margin:0 auto 40px;background:var(--paper);color:var(--ink);padding:0 clamp(16px,5vw,44px) clamp(26px,5vw,44px)}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .9' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .53 0 0 0 0 .44 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.sheet>*{position:relative}
+.tabsF{display:flex;gap:6px;transform:translateY(-100%);position:absolute;top:0;left:clamp(16px,5vw,44px);right:clamp(16px,5vw,44px)}
+.tabsF button{appearance:none;border:0;background:var(--paper2);color:var(--ink2);font:20px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;padding:12px 16px 9px;min-height:44px;cursor:pointer;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%)}
+.tabsF button[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.sheet{margin-top:56px}
+.manifest{display:flex;flex-wrap:wrap;gap:4px 18px;padding:22px 0 12px;border-bottom:2px solid var(--ink);font:22px/1.1 var(--fb);letter-spacing:.08em;text-transform:uppercase}
+.manifest b{font:400 30px/1 var(--fd);margin-right:6px}
+.dbstat{font-size:14px;color:var(--ink2);margin:10px 0 0}
+.dbstat.warn{color:#6b5a1c}
+.dbstat.live::before{content:"● ";color:var(--stamp)}
+.fwrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,48px);margin-top:22px;align-items:start}
+@media(max-width:860px){.fwrap{grid-template-columns:1fr}}
+@media(max-width:500px){.manifest{font-size:18px;gap:2px 14px}.manifest b{font-size:26px}}
+.form{display:grid;gap:16px}
+.form h3,.listh{font:clamp(28px,6vw,34px)/1 var(--fd);text-transform:uppercase}
+.form label,.lbl{display:block;font:16px/1.2 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.form input,.tools input,.join input{width:100%;font:17px var(--ft);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;min-height:44px}
+.form input::placeholder,.tools input::placeholder,.join input::placeholder{color:#8b8873}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.step{display:flex;align-items:center;border:2px solid var(--ink)}
+.step button{appearance:none;border:0;background:var(--ink);color:var(--paper);width:44px;height:44px;font:700 22px var(--ft);cursor:pointer}
+.step output{width:46px;text-align:center;font:30px/1 var(--fd)}
+.opt{display:grid;gap:8px}
+.opt label{display:flex;gap:12px;align-items:flex-start;padding:12px 12px;border:1.5px solid #8a8774;color:var(--ink);font:700 16px/1.3 var(--ft);letter-spacing:0;text-transform:none;cursor:pointer;margin:0}
+.opt label:has(input:checked){border:2px solid var(--ink);background:#e9e6d6}
+.opt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--stamp);flex:none}
+.opt small{display:block;font-weight:400;color:var(--ink2);font-size:15px;margin-top:3px}
+.hint{font-size:15px;color:var(--ink2);margin:0}
+.err{font-size:15px;margin:0;min-height:1em;color:#5a4a12;font-weight:700}
+.wa{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:15px;color:var(--ink2)}
+.wa a{font-weight:700;color:var(--ink)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin:14px 0 6px}
+.tgl{display:flex;gap:8px;align-items:center;font:16px var(--fb);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer;min-height:44px}
+.tgl input{width:20px;height:20px;accent-color:var(--stamp)}
+.ride{padding:20px 0;border-bottom:1px dashed #8a8774}
+.ride .top{display:flex;justify-content:space-between;gap:14px;align-items:start}
+.ride h3{font:clamp(30px,6vw,36px)/1 var(--fd);text-transform:uppercase}
+.ride .from{font-size:15px;color:var(--ink2);margin-top:4px}
+.seats{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:140px;padding-top:4px}
+.seats i{width:17px;height:17px;border:2px solid var(--ink);display:block}
+.seats i.f{background:var(--ink)}
+.badge{margin:12px 0 4px;font-size:16px}
+.badge b{font:16px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-right:6px}
+.badge.home b{color:var(--stamp)}
+.ride .note{font-size:15px;color:var(--ink2);margin:4px 0 0;font-style:italic}
+.pax{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+.pax li{display:flex;gap:4px;align-items:center}
+.pax li::before{content:"■";font-size:11px;margin-right:2px}
+.pax button,.x{appearance:none;border:1.5px solid var(--ink);background:none;color:var(--ink);width:28px;height:28px;cursor:pointer;font:700 14px var(--ft);border-radius:0}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:14px;align-items:end}
+.empty{padding:26px 0;color:var(--ink2);border-bottom:1px dashed #8a8774}
+.asks{display:grid;margin-top:6px}
+.asks h3{font:22px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;margin:16px 0 4px}
+.ask{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #8a8774}
+.ask b{display:block}.ask span{font-size:15px;color:var(--ink2)}
+.own{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.own .btn,.ask .btn{font-size:19px;min-height:44px;padding:8px 14px 6px}
+</style>
+<div class="dark-head">
+  <p class="pre">Anlage D</p>
+  <h2>Fahrgemein&shy;schaften</h2>
+  <p>Doom hat die Transportfrage geregelt. Alle rücken nach dem Essen in Riegel aus. Fahrer melden, wie viele Plätze frei sind und wie es nach der Hotelbar weitergeht: Drop-off unterwegs oder direkt heim. Im zweiten Fall kommt ihr vorher zu ihnen.</p>
+</div>
+<div class="sheet">
+  <div class="tabsF" role="tablist" aria-label="Ich bin">
+    <button role="tab" id="tabS" aria-selected="true">Ich suche</button>
+    <button role="tab" id="tabD" aria-selected="false">Ich fahre</button>
+  </div>
+  <div class="manifest"><span><b id="stD">0</b>Fahrer</span><span><b id="stF">0</b>freie Plätze</span><span><b id="stA">0</b>suchen noch</span></div>
+  <p class="dbstat" id="dbstat"><span>Verbinde mit der Fahrtenliste …</span></p>
+
+  <div class="fwrap">
+    <div>
+      <form class="form" id="fDrive" hidden novalidate>
+        <h3>Ich fahre</h3>
+        <div class="row2">
+          <div><label for="dName">Dein Name</label><input id="dName" maxlength="40" autocomplete="given-name" placeholder="z. B. Lena"></div>
+          <div><span class="lbl">Plätze frei</span><div class="step"><button type="button" id="sMinus" aria-label="Weniger Plätze">−</button><output id="sOut">3</output><button type="button" id="sPlus" aria-label="Mehr Plätze">+</button></div></div>
+        </div>
+        <div><label for="dFrom">Wohnort</label><input id="dFrom" maxlength="60" placeholder="z. B. Freiburg-Wiehre"></div>
+        <div class="opt" role="radiogroup" aria-label="Nach der Hotelbar">
+          <span class="lbl">Nach der Hotelbar</span>
+          <label><input type="radio" name="back" value="drop" checked><span>Drop-off unterwegs möglich<small>Ich lasse Leute auf meinem Heimweg raus.</small></span></label>
+          <label><input type="radio" name="back" value="home"><span>Ich fahre direkt heim<small>Ihr kommt vorher zu mir, parkt dort, und wir fahren zusammen zur Party.</small></span></label>
+        </div>
+        <div id="wDrop"><label for="dDrop">Drop-off wäre da</label><input id="dDrop" maxlength="80" placeholder="z. B. Emmendingen Bf, Freiburg Hbf"></div>
+        <div id="wHome" hidden><label for="dMeet">Treffpunkt bei dir</label><input id="dMeet" maxlength="80" placeholder="z. B. Teningen, Ortsmitte"></div>
+        <div><label for="dNote">Notiz</label><input id="dNote" maxlength="120" placeholder="optional, z. B. Kindersitz an Bord"></div>
+        <p class="err" id="dErr"></p>
+        <button class="btn" id="dSave" type="submit">Fahrt eintragen</button>
+        <p class="wa">Eintragen klappt nicht? <a id="waDrive" href="#" target="_blank" rel="noopener">Per WhatsApp schicken</a></p>
+      </form>
+
+      <form class="form" id="fAsk" novalidate>
+        <h3>Ich suche einen Platz</h3>
+        <p class="hint">Rechts stehen alle Fahrten. Passt eine, tipp auf „Mitfahren“. Passt keine, trag dich hier ein, dann sehen dich die Fahrer.</p>
+        <div><label for="aName">Dein Name</label><input id="aName" maxlength="40" autocomplete="given-name" placeholder="z. B. Jonas"></div>
+        <div><label for="aTo">Danach Richtung</label><input id="aTo" maxlength="60" placeholder="z. B. Freiburg-Haslach"></div>
+        <p class="err" id="aErr"></p>
+        <button class="btn" id="aSave" type="submit">Platz suchen</button>
+        <p class="wa">Eintragen klappt nicht? <a id="waAsk" href="#" target="_blank" rel="noopener">Per WhatsApp schicken</a></p>
+        <div class="asks" id="asks"></div>
+      </form>
+    </div>
+
+    <div>
+      <h3 class="listh">Fahrzeugliste</h3>
+      <div class="tools">
+        <div><label class="lbl" for="q">Ort suchen</label><input id="q" type="search" placeholder="z. B. Freiburg"></div>
+        <label class="tgl"><input type="checkbox" id="onlyFree" checked>nur freie</label>
+      </div>
+      <div id="rides"><p class="empty">Lade Fahrten …</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= SPIEL ================= -->
+<section class="view" id="v-spiel">
+<style>
+.gwrap{max-width:980px;margin:0 auto;padding:clamp(24px,5vw,48px) clamp(12px,4vw,32px) 30px}
+.gwrap .pre{text-align:left}
+.gwrap h2{font:clamp(44px,11vw,84px)/.9 var(--fd);text-transform:uppercase;margin:8px 0 12px}
+.gwrap>p{color:#aab4a3;margin:0 0 18px;max-width:60ch}
+.screen{background:#000;border:1px solid #2b332b;padding:6px}
+.screen canvas{display:block;width:100%;aspect-ratio:16/9;background:#020402;touch-action:none;image-rendering:pixelated;cursor:pointer}
+@media(max-width:599px){.screen canvas{aspect-ratio:4/3}}
+.gctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gctl .btn{flex:1 1 120px;background:transparent;color:var(--paper);border-color:#4a544a;font-size:21px}
+.jumpbig{display:none}
+@media(max-width:760px),(pointer:coarse){.jumpbig{display:flex;width:100%;min-height:78px;margin-top:10px;background:var(--paper);color:var(--ink);border-color:var(--paper);font-size:34px;user-select:none;-webkit-user-select:none;touch-action:none}}
+.ghelp{font-size:15px;color:#aab4a3;margin-top:22px;max-width:70ch}
+.ghelp b{color:var(--paper)}
+#best{font:20px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;color:#aab4a3;margin:0 0 12px}
+</style>
+<div class="gwrap">
+  <p class="pre">Anlage E</p>
+  <h2>Moritz muss ins Kino</h2>
+  <p>Doom hat entschieden: Moritz muss es von der Party über den Kaiserstuhl bis ins Kino schaffen. Doom hat Hindernisse gelegt. Vor dem Kino warten die Freunde.</p>
+  <p id="best"></p>
+  <div class="screen"><canvas id="game" aria-label="Jump-'n'-Run: Moritz läuft zum Kino. Tippen oder Leertaste zum Springen."></canvas></div>
+  <button class="btn jumpbig" id="jumpBtn" type="button">Springen</button>
+  <div class="gctl">
+    <button class="btn" id="gPause" type="button">Pause</button>
+    <button class="btn" id="gRestart" type="button">Neu starten</button>
+    <button class="btn" id="gSound" type="button" aria-pressed="true">Ton an</button>
+  </div>
+  <p class="ghelp"><b>Springen:</b> tippen, Leertaste oder ↑, in der Luft nochmal für den Doppelsprung. <b>Sammeln:</b> nur Münzen und Popcorn. Alles andere auf dem Weg ist ein Hindernis: Stolpersteine, Kisten, rollende Weinfässer, Wespen, Drohnen, Meteoriten, Pylonen. <b>Nur zwei Leben.</b> Sind beide weg, geht es ganz von vorn los.</p>
+</div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#070907;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:56px;text-decoration:none;color:#8f9a8b;font:22px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;padding-top:3px}
+.tabs a+a{border-left:1px solid var(--line)}
+.tabs a[aria-current=page]{background:var(--paper);color:var(--ink)}
+footer{text-align:center;color:#5f695c;font:15px/1.3 var(--fb);letter-spacing:.14em;text-transform:uppercase;padding:0 16px 34px}
+</style>
+<nav class="tabs" aria-label="Seiten">
+  <a href="#start" data-v="start">Briefing</a>
+  <a href="#fahrten" data-v="fahrten">Fahrten</a>
+  <a href="#spiel" data-v="spiel">Spiel</a>
+</nav>
+<footer>Kein Spoiler. Keine Ausreden. Grün tragen. Doom hat gesprochen.</footer>
+
+<script src="config.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

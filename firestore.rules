@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Nur die drei Listen der Fahrgemeinschaften, kleine Einträge, alles andere gesperrt
+    match /{col}/{id} {
+      allow read: if col in ['rides', 'seats', 'asks'];
+      allow create, update: if col in ['rides', 'seats', 'asks']
+                            && request.resource.data.size() <= 12
+                            && request.resource.data.get('name', '') is string
+                            && request.resource.data.get('name', '').size() <= 40;
+      allow delete: if col in ['rides', 'seats', 'asks'];
+    }
+  }
+}
