@@ -499,7 +499,7 @@ window.Game = (() => {
   }
 
   /* ---------- Zustand ---------- */
-  let state = 'title', cam = 0, t = 0, run = 0, P, banner = { txt: '', t: 9 }, lastZone = -1, cpIdx = -1, winT = 0, parts = [], sound = true, built = false;
+  let state = 'title', cam = 0, camV = 0, look = 0, lookV = 0, lookDir = 1, turnT = 0, t = 0, run = 0, P, banner = { txt: '', t: 9 }, lastZone = -1, cpIdx = -1, winT = 0, parts = [], sound = true, built = false;
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const PTS = { coin: 10, pop: 50, hit: -100 };
   const score = () => Math.max(0, P.coins * PTS.coin + P.pop * PTS.pop + P.hits * PTS.hit);
@@ -509,7 +509,7 @@ window.Game = (() => {
   function reset() {
     for (const c of coins) c.got = false; for (const p of pops) p.got = false; if (heartItem) heartItem.got = false;
     for (const o of haz) { o.dead = false; if (o.type === 'meteor') { o.st = 0; o.t = 0; } if (o.type === 'barrel') { o.x = o.home; o.act = false; o.vx = undefined; o.rot = 0; o.y = gAt(o.x); } }
-    cam = 0; t = 0; run = 0; cpIdx = -1; lastZone = -1; winT = 0; parts = [];
+    look = VW * LOOK; lookV = 0; camV = 0; lookDir = 1; turnT = 0; cam = 0; t = 0; run = 0; cpIdx = -1; lastZone = -1; winT = 0; parts = [];
     P = { x: 150, y: 176, vx: 0, vy: 0, face: 1, on: true, plat: null, jumps: 0, inv: 0, hearts: 2, coins: 0, pop: 0, hits: 0, dist: 0, hold: false, spd: 0 };
     try { dispatchEvent(new CustomEvent('dd-reset')); } catch (e) {}
   }
@@ -651,7 +651,31 @@ window.Game = (() => {
     }
     camTo(dt);
   }
-  function camTo(dt) { const want = state === 'win' ? P.x - 34 : P.x - VW * (P.face < 0 ? .62 : .32); cam += (want - cam) * Math.min(1, dt * 6); cam = clamp(cam, 0, LEN - VW); }
+  /* Kamera nach „Scroll Back“ (Itay Keren): Kamerafenster + doppelter Vorausblick mit Schwelle + weiches Nachziehen */
+  const LOOK = .13, WIN_HALF = 12, TURN_T = .35;
+  // kritisch gedämpfte Feder (wie SmoothDamp): Position UND Tempo bleiben stetig
+  function damp(cur, target, vel, smoothTime, dt, maxSpeed) {
+    const om = 2 / smoothTime, x = om * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+    let ch = clamp(cur - target, -maxSpeed * smoothTime, maxSpeed * smoothTime);
+    const tg = cur - ch, tmp = (vel + om * ch) * dt;
+    let nv = (vel - om * tmp) * ex, out = tg + (ch + tmp) * ex;
+    return [out, nv];
+  }
+  function camTo(dt) {
+    if (!dt) return;
+    if (state === 'win') { [cam, camV] = damp(cam, P.x - 34, camV, .5, dt, 400); cam = clamp(cam, 0, LEN - VW); return; }
+    // Vorausblick wechselt erst, wenn man eine Weile in die neue Richtung läuft
+    const mv = Math.abs(P.vx) > 40 ? Math.sign(P.vx) : 0;
+    if (mv && mv !== lookDir) { turnT += dt; if (turnT > TURN_T) { lookDir = mv; turnT = 0; } } else turnT = 0;
+    [look, lookV] = damp(look, lookDir * VW * LOOK, lookV, .7, dt, 110);
+    // Kamerafenster um den Fokuspunkt: innerhalb bleibt die Kamera stehen
+    const focus = P.x + look, center = cam + VW / 2;
+    let target = cam;
+    if (focus > center + WIN_HALF) target = focus - WIN_HALF - VW / 2;
+    else if (focus < center - WIN_HALF) target = focus + WIN_HALF - VW / 2;
+    [cam, camV] = damp(cam, target, camV, .16, dt, 420);
+    cam = clamp(cam, 0, LEN - VW);
+  }
 
   /* ---------- Zeichnen ---------- */
   function layer(L, f, offX = 0) { const ox = Math.round(cam * f + offX); g.drawImage(L, ox, 0, VW, VH, 0, 0, VW, VH); return ox; }
@@ -797,6 +821,6 @@ window.Game = (() => {
   return {
     show() { visible = true; size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     hide() { visible = false; if (state === 'run') { state = 'paused'; syncBtn(); } },
-    _debug: { get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, L: () => ({ G, haz, plats, coins, heartItem }), press, release, get built() { return built; }, setX(x) { P.x = x; P.y = gAt(x); cam = x - VW * .28; } }
+    _debug: { get cam() { return cam; }, get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, L: () => ({ G, haz, plats, coins, heartItem }), press, release, get built() { return built; }, setX(x) { P.x = x; P.y = gAt(x); look = VW * LOOK; lookDir = 1; cam = x + look - VW / 2; } }
   };
 })();
