@@ -2,32 +2,34 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "scores": {
-      ".read": true,
-      "$id": {
-        ".write": "!data.exists()",
-        ".validate": "newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 16 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 5000"
-      }
-    },
-    "rides": {
-      ".read": true,
-      "$id": {
-        ".write": true,
-        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('seats').isNumber() && newData.child('seats').val() >= 1 && newData.child('seats').val() <= 8"
-      }
-    },
-    "seats": {
-      ".read": true,
-      "$id": {
-        ".write": true,
-        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('ride').isString()"
-      }
-    },
-    "asks": {
-      ".read": true,
-      "$id": {
-        ".write": true,
-        ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40"
+    "ddpJzhtyvkKuOg0r1A7H2d4l": {
+      "scores": {
+        ".read": true,
+        "$id": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 16 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 5000"
+        }
+      },
+      "rides": {
+        ".read": true,
+        "$id": {
+          ".write": true,
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('seats').isNumber() && newData.child('seats').val() >= 1 && newData.child('seats').val() <= 8"
+        }
+      },
+      "seats": {
+        ".read": true,
+        "$id": {
+          ".write": true,
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('ride').isString()"
+        }
+      },
+      "asks": {
+        ".read": true,
+        "$id": {
+          ".write": true,
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40"
+        }
       }
     }
   }

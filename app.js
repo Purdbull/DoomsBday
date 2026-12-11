@@ -242,14 +242,14 @@ async function firebaseDb(cfg) {
     try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fa, { provider: new ac.ReCaptchaV3Provider(cfg.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn('App Check', e); }
   }
-  const d = rd.getDatabase(fa);
+  const d = rd.getDatabase(fa), root = cfg.dbKey ? cfg.dbKey + '/' : '';
   const wrap = snap => { const docs = []; snap.forEach(ch => { const v = ch.val(); docs.push({ id: ch.key, data: () => v }); }); return { docs, metadata: { fromCache: false } }; };
   return {
     collection: n => ({
-      onSnapshot: (cb, err) => rd.onValue(rd.ref(d, n), s => cb(wrap(s)), err),
-      add: async data => { const r = rd.push(rd.ref(d, n)); await rd.set(r, data); return { id: r.key }; }
+      onSnapshot: (cb, err) => rd.onValue(rd.ref(d, root + n), s => cb(wrap(s)), err),
+      add: async data => { const r = rd.push(rd.ref(d, root + n)); await rd.set(r, data); return { id: r.key }; }
     }),
-    doc: p => { const r = rd.ref(d, p); return { set: data => rd.set(r, data), delete: () => rd.remove(r) }; }
+    doc: p => { const r = rd.ref(d, root + p); return { set: data => rd.set(r, data), delete: () => rd.remove(r) }; }
   };
 }
 async function initDb() {

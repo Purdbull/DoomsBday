@@ -17,13 +17,9 @@ Ohne Schritt 2 unten funktioniert schon alles außer der Fahrtenliste und der ge
 2. Reiter **Regeln**: alles löschen, den Inhalt von `database.rules.json` einfügen → **Veröffentlichen**.
 3. **Projekteinstellungen → Allgemein → App hinzufügen → Web** (`</>`), Hosting nicht ankreuzen.
 4. Aus `firebaseConfig` die Werte `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId` in `config.js` eintragen.
-5. Optional, damit nur diese Website zugreifen kann (App Check, unsichtbar, keine Accounts):
-   - reCAPTCHA v3 registrieren (<https://www.google.com/recaptcha/admin/create>), Domain `purdbull.github.io`.
-   - Firebase-Konsole → **Security → App Check** → Web-App mit reCAPTCHA registrieren, **geheimen** Schlüssel eintragen.
-   - Den öffentlichen **Websiteschlüssel** in `config.js` bei `recaptchaSiteKey` eintragen.
-   - Wenn die Messwerte verifizierte Anfragen zeigen: App Check → APIs → Realtime Database → **Erzwingen**.
+5. Schutz vor Bots: Alle Daten liegen unter einem geheimen Pfad (`dbKey` in `config.js`), den auch `database.rules.json` kennt. Alles außerhalb ist gesperrt, und das Wurzelverzeichnis lässt sich nicht auflisten. Wer einen neuen Schlüssel will, ändert ihn an beiden Stellen gleich.
 
-Fertig. Fahrten und Highscores erscheinen bei allen Gästen live. `apiKey` und Websiteschlüssel dürfen öffentlich sein, geschützt wird über Regeln und App Check.
+Fertig. Fahrten und Highscores erscheinen bei allen Gästen live. `apiKey` darf öffentlich sein, geschützt wird über die Regeln und den geheimen Pfad.
 
 ## Uhrzeiten ändern
 
