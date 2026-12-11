@@ -232,65 +232,29 @@ function render() {
   }
 }
 
-/* Firebase (für GitHub Pages): gleiche Schnittstelle wie die Claude-Datenbank */
+/* Firebase Realtime Database (für GitHub Pages): gleiche Schnittstelle wie die Claude-Datenbank */
 async function firebaseDb(cfg) {
-  const V = '10.12.2';
-  const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const d = fs.getFirestore(app.initializeApp(cfg));
+  const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const app = await import(base + 'firebase-app.js');
+  const rd = await import(base + 'firebase-database.js');
+  const fa = app.initializeApp(cfg);
+  if (cfg.recaptchaSiteKey) {
+    try { const ac = await import(base + 'firebase-app-check.js'); ac.initializeAppCheck(fa, { provider: new ac.ReCaptchaV3Provider(cfg.recaptchaSiteKey), isTokenAutoRefreshEnabled: true }); }
+    catch (e) { console.warn('App Check', e); }
+  }
+  const d = rd.getDatabase(fa);
+  const wrap = snap => { const docs = []; snap.forEach(ch => { const v = ch.val(); docs.push({ id: ch.key, data: () => v }); }); return { docs, metadata: { fromCache: false } }; };
   return {
     collection: n => ({
-      onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, n), { includeMetadataChanges: false }, cb, err),
-      add: data => fs.addDoc(fs.collection(d, n), data)
+      onSnapshot: (cb, err) => rd.onValue(rd.ref(d, n), s => cb(wrap(s)), err),
+      add: async data => { const r = rd.push(rd.ref(d, n)); await rd.set(r, data); return { id: r.key }; }
     }),
-    doc: p => { const [c, id] = p.split('/'); const r = fs.doc(d, c, id); return { set: data => fs.setDoc(r, data), delete: () => fs.deleteDoc(r) }; }
+    doc: p => { const r = rd.ref(d, p); return { set: data => rd.set(r, data), delete: () => rd.remove(r) }; }
   };
 }
-/* ---------- Bestenliste ---------- */
-let scores = [], boardShared = false, pending = null;
-const myScores = () => store.get('dd-myscores', []);
-const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function renderBoard() {
-  const list = (boardShared ? scores : store.get('dd-localscores', []))
-    .filter(e => typeof e.score === 'number' && e.name)
-    .sort((x, y) => (y.score - x.score) || ((x.time || 999) - (y.time || 999))).slice(0, 15);
-  const ol = $('#ranks'); ol.textContent = '';
-  if (!list.length) { ol.append(h('li', { class: 'none', text: 'Noch niemand im Ziel. Doom wartet.' })); return; }
-  const mine = myScores();
-  for (const e of list) ol.append(h('li', { class: mine.includes(e.id) || e.local ? 'me' : null },
-    h('span', { class: 'nm', text: e.name }), h('span', { class: 'sc', text: String(e.score) }),
-    h('span', { class: 'dt', text: `${e.coins ?? 0} Münzen · ${e.pop ?? 0} Popcorn · ${e.hits ?? 0} Treffer · ${fmtT(e.time || 0)}` })));
-  $('#boardNote').textContent = boardShared ? '' : 'Diese Liste ist nur auf deinem Gerät gespeichert.';
-}
-addEventListener('dd-win', e => {
-  pending = e.detail;
-  $('#sfScore').textContent = `${pending.score} / ${pending.max}`;
-  $('#sfErr').textContent = ''; $('#sfName').value = store.get('dd-name', '');
-  $('#scoreForm').hidden = false;
-});
-addEventListener('dd-reset', () => { pending = null; $('#scoreForm').hidden = true; });
-$('#scoreForm').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const err = $('#sfErr'), name = $('#sfName').value.trim().slice(0, 16);
-  if (!pending) return;
-  if (!name) { err.textContent = 'Doom will deinen Namen wissen.'; $('#sfName').focus(); return; }
-  store.set('dd-name', name);
-  const entry = { name, score: pending.score, coins: pending.coins, pop: pending.pop, hits: pending.hits, time: pending.time, ts: Date.now() };
-  $('#sfSave').disabled = true;
-  let saved = false;
-  if (db && boardShared) {
-    try { const ref = await db.collection('scores').add(entry); store.set('dd-myscores', [...myScores(), ref.id]); saved = true; }
-    catch (e) { console.warn(e); }
-  }
-  if (!saved) { const loc = store.get('dd-localscores', []); loc.push({ ...entry, local: true }); store.set('dd-localscores', loc); }
-  $('#sfSave').disabled = false; pending = null; $('#scoreForm').hidden = true;
-  renderBoard();
-});
-renderBoard();
-
 async function initDb() {
   const fb = window.FB_CONFIG;
-  if (fb && fb.apiKey && fb.projectId) {
+  if (fb && fb.apiKey && fb.databaseURL) {
     try { db = await firebaseDb(fb); } catch (e) { console.warn(e); db = null; }
     if (!db) { status('warn', 'Die Fahrtenliste ist gerade nicht erreichbar. Der WhatsApp-Link geht immer.'); applyRO(); return; }
     isOwner = false; applyRO(); return subscribeAll();

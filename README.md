@@ -11,15 +11,19 @@ Reine statische Seite, läuft auf GitHub Pages.
 
 Ohne Schritt 2 unten funktioniert schon alles außer der Fahrtenliste und der gemeinsamen Bestenliste. Bei den Fahrten erscheint dann nur der WhatsApp-Link, die Bestenliste speichert nur auf dem eigenen Gerät.
 
-## 2. Fahrtenliste und Bestenliste einschalten (Firebase, kostenlos, etwa 10 Minuten)
+## 2. Fahrtenliste und Bestenliste einschalten (Firebase Realtime Database, kostenlos)
 
-1. <https://console.firebase.google.com> → **Projekt erstellen** (Google Analytics kann aus bleiben).
-2. Links **Build → Firestore Database → Datenbank erstellen** → Standort `eur3 (europe-west)` → **Produktionsmodus**.
-3. Reiter **Regeln**: den Inhalt von `firestore.rules` aus diesem Ordner einfügen → **Veröffentlichen**.
-4. **Projekteinstellungen** (Zahnrad) → **Allgemein** → unten **App hinzufügen → Web** (`</>`), Name egal, Hosting nicht ankreuzen.
-5. Aus dem angezeigten `firebaseConfig` die Werte `apiKey`, `authDomain`, `projectId` und `appId` in `config.js` eintragen, committen.
+1. <https://console.firebase.google.com> → Projekt → **Build → Realtime Database → Datenbank erstellen** (Standort Europa, **gesperrter Modus**).
+2. Reiter **Regeln**: alles löschen, den Inhalt von `database.rules.json` einfügen → **Veröffentlichen**.
+3. **Projekteinstellungen → Allgemein → App hinzufügen → Web** (`</>`), Hosting nicht ankreuzen.
+4. Aus `firebaseConfig` die Werte `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId` in `config.js` eintragen.
+5. Optional, damit nur diese Website zugreifen kann (App Check, unsichtbar, keine Accounts):
+   - reCAPTCHA v3 registrieren (<https://www.google.com/recaptcha/admin/create>), Domain `purdbull.github.io`.
+   - Firebase-Konsole → **Security → App Check** → Web-App mit reCAPTCHA registrieren, **geheimen** Schlüssel eintragen.
+   - Den öffentlichen **Websiteschlüssel** in `config.js` bei `recaptchaSiteKey` eintragen.
+   - Wenn die Messwerte verifizierte Anfragen zeigen: App Check → APIs → Realtime Database → **Erzwingen**.
 
-Fertig. Fahrten und Highscores erscheinen bei allen Gästen live. Der `apiKey` darf öffentlich sein, geschützt wird über die Regeln.
+Fertig. Fahrten und Highscores erscheinen bei allen Gästen live. `apiKey` und Websiteschlüssel dürfen öffentlich sein, geschützt wird über Regeln und App Check.
 
 ## Uhrzeiten ändern
 
@@ -31,4 +35,5 @@ Oben in `app.js`: `const CFG = { essen: '17:30', abfahrt: '19:05', treff: '19:30
 - `app.js`: Countdown, Dresscode, Fahrgemeinschaften
 - `game.js`: Pixel-Spiel
 - `config.js`: Firebase-Zugangsdaten
+- `database.rules.json`: Regeln für die Realtime Database
 - `spr/`, `fonts/`: Grafiken und Schriften
