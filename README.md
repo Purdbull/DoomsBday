@@ -9,9 +9,9 @@ Reine statische Seite, läuft auf GitHub Pages.
 2. Im Repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, Branch `main`, Ordner `/ (root)`, speichern.
 3. Nach ein bis zwei Minuten läuft die Seite unter `https://<dein-name>.github.io/<repo-name>/`.
 
-Ohne Schritt 2 unten funktioniert schon alles außer der Fahrtenliste. Dort erscheint dann nur der WhatsApp-Link.
+Ohne Schritt 2 unten funktioniert schon alles außer der Fahrtenliste und der gemeinsamen Bestenliste. Bei den Fahrten erscheint dann nur der WhatsApp-Link, die Bestenliste speichert nur auf dem eigenen Gerät.
 
-## 2. Fahrtenliste einschalten (Firebase, kostenlos, etwa 10 Minuten)
+## 2. Fahrtenliste und Bestenliste einschalten (Firebase, kostenlos, etwa 10 Minuten)
 
 1. <https://console.firebase.google.com> → **Projekt erstellen** (Google Analytics kann aus bleiben).
 2. Links **Build → Firestore Database → Datenbank erstellen** → Standort `eur3 (europe-west)` → **Produktionsmodus**.
@@ -19,7 +19,7 @@ Ohne Schritt 2 unten funktioniert schon alles außer der Fahrtenliste. Dort ersc
 4. **Projekteinstellungen** (Zahnrad) → **Allgemein** → unten **App hinzufügen → Web** (`</>`), Name egal, Hosting nicht ankreuzen.
 5. Aus dem angezeigten `firebaseConfig` die Werte `apiKey`, `authDomain`, `projectId` und `appId` in `config.js` eintragen, committen.
 
-Fertig. Einträge erscheinen bei allen Gästen live. Der `apiKey` darf öffentlich sein, geschützt wird über die Regeln.
+Fertig. Fahrten und Highscores erscheinen bei allen Gästen live. Der `apiKey` darf öffentlich sein, geschützt wird über die Regeln.
 
 ## Uhrzeiten ändern
 

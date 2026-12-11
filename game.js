@@ -20,7 +20,7 @@ window.Game = (() => {
   const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ h >>> 13) * 1274126177; return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
   /* ---------- Figuren-Atlas (1 Pixel = 1 Spielpixel) ---------- */
-  const ATLAS = {"p_katha":{"x":0,"y":0,"w":30,"h":63,"n":2,"ax":15,"foot":63},"p_tom":{"x":62,"y":0,"w":30,"h":61,"n":2,"ax":15,"foot":61},"p_jannis":{"x":124,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_daniel":{"x":186,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_david":{"x":248,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_anna":{"x":310,"y":0,"w":30,"h":56,"n":2,"ax":15,"foot":56},"p_paul":{"x":372,"y":0,"w":30,"h":55,"n":2,"ax":15,"foot":55},"p_noah":{"x":434,"y":0,"w":30,"h":54,"n":2,"ax":15,"foot":54},"mor_cheer":{"x":0,"y":64,"w":42,"h":51,"n":13,"ax":21.3,"foot":51},"p_aaron":{"x":559,"y":64,"w":30,"h":51,"n":2,"ax":15,"foot":51},"p_bucket":{"x":621,"y":64,"w":30,"h":51,"n":2,"ax":15,"foot":51},"kim_cheer":{"x":0,"y":116,"w":40,"h":50,"n":14,"ax":20.0,"foot":50},"mor_run":{"x":0,"y":167,"w":44,"h":48,"n":20,"ax":34.0,"foot":48},"p_jiyun":{"x":900,"y":167,"w":30,"h":48,"n":2,"ax":15,"foot":48},"mor_std":{"x":962,"y":167,"w":23,"h":47,"n":1,"ax":10.7,"foot":47},"kim_std":{"x":986,"y":167,"w":24,"h":45,"n":1,"ax":13.6,"foot":45},"dogstand":{"x":0,"y":216,"w":20,"h":14,"n":1,"ax":10.0,"foot":14},"dog":{"x":21,"y":216,"w":20,"h":14,"n":4,"ax":10,"foot":14},"hen0":{"x":105,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"hen1":{"x":175,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"hen2":{"x":245,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"igel0":{"x":315,"y":216,"w":16,"h":11,"n":1,"ax":8.0,"foot":11},"igel1":{"x":332,"y":216,"w":16,"h":11,"n":1,"ax":8.0,"foot":11},"katze":{"x":349,"y":216,"w":12,"h":8,"n":1,"ax":6.0,"foot":7}};
+  const ATLAS = {"p_katha":{"x":0,"y":0,"w":30,"h":63,"n":2,"ax":15,"foot":63},"p_tom":{"x":62,"y":0,"w":30,"h":61,"n":2,"ax":15,"foot":61},"p_yannis":{"x":124,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_daniel":{"x":186,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_david":{"x":248,"y":0,"w":30,"h":59,"n":2,"ax":15,"foot":59},"p_anna":{"x":310,"y":0,"w":30,"h":56,"n":2,"ax":15,"foot":56},"p_paul":{"x":372,"y":0,"w":30,"h":55,"n":2,"ax":15,"foot":55},"p_noah":{"x":434,"y":0,"w":30,"h":54,"n":2,"ax":15,"foot":54},"mor_cheer":{"x":0,"y":64,"w":42,"h":51,"n":13,"ax":21.3,"foot":51},"p_aaron":{"x":559,"y":64,"w":30,"h":51,"n":2,"ax":15,"foot":51},"p_buket":{"x":621,"y":64,"w":30,"h":51,"n":2,"ax":15,"foot":51},"kim_cheer":{"x":0,"y":116,"w":40,"h":50,"n":14,"ax":20.0,"foot":50},"mor_run":{"x":0,"y":167,"w":44,"h":48,"n":20,"ax":34.0,"foot":48},"p_jiyoon":{"x":900,"y":167,"w":30,"h":48,"n":2,"ax":15,"foot":48},"mor_std":{"x":962,"y":167,"w":23,"h":47,"n":1,"ax":10.7,"foot":47},"kim_std":{"x":986,"y":167,"w":24,"h":45,"n":1,"ax":13.6,"foot":45},"dogstand":{"x":0,"y":216,"w":20,"h":14,"n":1,"ax":10.0,"foot":14},"dog":{"x":21,"y":216,"w":20,"h":14,"n":4,"ax":10,"foot":14},"hen0":{"x":105,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"hen1":{"x":175,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"hen2":{"x":245,"y":216,"w":13,"h":12,"n":5,"ax":6.5,"foot":12},"igel0":{"x":315,"y":216,"w":16,"h":11,"n":1,"ax":8.0,"foot":11},"igel1":{"x":332,"y":216,"w":16,"h":11,"n":1,"ax":8.0,"foot":11},"katze":{"x":349,"y":216,"w":12,"h":8,"n":1,"ax":6.0,"foot":7}};
   const atlas = new Image(); atlas.src = 'spr/atlas.png';
   function spr(name, f, x, y, flip) {
     const m = ATLAS[name]; if (!m || !atlas.complete || !atlas.naturalWidth) return;
@@ -501,13 +501,17 @@ window.Game = (() => {
   /* ---------- Zustand ---------- */
   let state = 'title', cam = 0, t = 0, run = 0, P, banner = { txt: '', t: 9 }, lastZone = -1, cpIdx = -1, winT = 0, parts = [], sound = true, built = false;
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const best = () => { try { return JSON.parse(localStorage.getItem('dd-best2') || 'null'); } catch (e) { return null; } };
-  function showBest() { const b = best(), el = document.getElementById('best'); if (el) el.textContent = b ? `Bestzeit ${fmt(b.time)} · ${b.coins} Münzen · ${b.pop} Popcorn` : ''; }
+  const PTS = { coin: 10, pop: 50, hit: -100 };
+  const score = () => Math.max(0, P.coins * PTS.coin + P.pop * PTS.pop + P.hits * PTS.hit);
+  const maxScore = () => total.coins * PTS.coin + total.pops * PTS.pop;
+  const best = () => { try { return JSON.parse(localStorage.getItem('dd-best3') || 'null'); } catch (e) { return null; } };
+  function showBest() { const b = best(), el = document.getElementById('best'); if (el) el.textContent = b ? `Dein Bestwert: ${b.score} Punkte · ${fmt(b.time)}` : ''; }
   function reset() {
     for (const c of coins) c.got = false; for (const p of pops) p.got = false; if (heartItem) heartItem.got = false;
     for (const o of haz) { o.dead = false; if (o.type === 'meteor') { o.st = 0; o.t = 0; } if (o.type === 'barrel') { o.x = o.home; o.act = false; o.vx = undefined; o.rot = 0; o.y = gAt(o.x); } }
     cam = 0; t = 0; run = 0; cpIdx = -1; lastZone = -1; winT = 0; parts = [];
-    P = { x: 150, y: 176, vy: 0, on: true, plat: null, jumps: 0, inv: 0, hearts: 2, coins: 0, pop: 0, dist: 0, hold: false, spd: 0 };
+    P = { x: 150, y: 176, vx: 0, vy: 0, face: 1, on: true, plat: null, jumps: 0, inv: 0, hearts: 2, coins: 0, pop: 0, hits: 0, dist: 0, hold: false, spd: 0 };
+    try { dispatchEvent(new CustomEvent('dd-reset')); } catch (e) {}
   }
 
   /* ---------- Ton ---------- */
@@ -531,13 +535,17 @@ window.Game = (() => {
     if (state === 'title') { state = 'run'; beep('cp'); return; }
     if (state === 'paused') { state = 'run'; syncBtn(); return; }
     if (state === 'dead') { reset(); state = 'run'; return; }
-    if (state === 'win' && winT > 3.5) { reset(); state = 'run'; return; }
+    if (state === 'win' && winT > 4.5) { reset(); state = 'run'; return; }
     if (state !== 'run') return;
     P.hold = true;
     if (P.on) { P.vy = -335; P.on = false; P.plat = null; P.jumps = 1; beep('jump'); dust(P.x, P.y, 4); }
     else if (P.jumps < 2) { P.vy = -300; P.jumps = 2; beep('jump2'); }
   }
   const release = () => { if (!P) return; P.hold = false; if (P.vy < -130) P.vy = -130; };
+  const K = { l: false, r: false };
+  function dirKey(side, on) { K[side] = on; if (on && state === 'title' && built) { state = 'run'; beep('cp'); } if (on && state === 'paused') { state = 'run'; syncBtn(); } }
+  for (const [id, side] of [['leftBtn', 'l'], ['rightBtn', 'r']]) { const b = document.getElementById(id); if (!b) continue; b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} dirKey(side, true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => dirKey(side, false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
+  addEventListener('blur', () => { K.l = K.r = false; });
   cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
   cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
   const jb = document.getElementById('jumpBtn');
@@ -545,9 +553,11 @@ window.Game = (() => {
   addEventListener('keydown', e => {
     if (!visible) return;
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); if (!e.repeat) press(); }
+    if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); dirKey('l', true); }
+    if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); dirKey('r', true); }
     if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
   });
-  addEventListener('keyup', e => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) release(); });
+  addEventListener('keyup', e => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) release(); if (['ArrowLeft', 'KeyA'].includes(e.code)) K.l = false; if (['ArrowRight', 'KeyD'].includes(e.code)) K.r = false; });
   const pb = document.getElementById('gPause');
   function syncBtn() { if (pb) pb.textContent = state === 'paused' ? 'Weiter' : 'Pause'; }
   function togglePause() { if (state === 'run') state = 'paused'; else if (state === 'paused') state = 'run'; syncBtn(); }
@@ -562,7 +572,7 @@ window.Game = (() => {
   function sparkle(x, y, c) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; parts.push({ x, y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 50, life: .3, c }); } }
   function hurt() {
     if (P.inv > 0) return;
-    P.hearts--; P.inv = 1.4; beep('hit');
+    P.hearts--; P.hits++; P.inv = 1.4; beep('hit');
     if (P.hearts <= 0) state = 'dead';
   }
   function respawn(x0, full) {
@@ -579,21 +589,24 @@ window.Game = (() => {
     if (state === 'win') { winT += dt; P.spd = Math.max(0, P.spd - 300 * dt); P.x += P.spd * dt; P.dist += P.spd * dt; P.y = gAt(P.x); camTo(dt); if (Math.random() < .5) parts.push({ x: END + 60 + Math.random() * 200, y: 20 + Math.random() * 40, vx: (Math.random() - .5) * 20, vy: 10, life: 2.5, c: ['#8fc96e', '#f2c14e', '#e04a3a', '#f0ecd8', '#5c9a4f'][Math.random() * 5 | 0], conf: 1 }); return; }
     if (state !== 'run') return;
     run += dt;
-    P.spd = 120 + 36 * clamp(P.x / END, 0, 1);
-    const dx = P.spd * dt, x0 = P.x, y0 = P.y;
-    P.x += dx; P.dist += dx;
+    const dir = (K.r ? 1 : 0) - (K.l ? 1 : 0), MAXV = 140;
+    if (dir) { P.vx += dir * (P.on ? 1000 : 650) * dt; P.face = dir; }
+    else { const d = (P.on ? 1200 : 260) * dt; P.vx = Math.abs(P.vx) <= d ? 0 : P.vx - Math.sign(P.vx) * d; }
+    P.vx = clamp(P.vx, -MAXV, MAXV);
+    const dx = P.vx * dt, x0 = P.x, y0 = P.y;
+    P.x = clamp(P.x + dx, 16, LEN - 16); P.dist += Math.abs(dx);
     if (P.on) {
       let gy;
       if (P.plat) gy = (P.x >= P.plat.x - 3 && P.x <= P.plat.x + P.plat.w + 3) ? P.plat.y : null;
       else gy = gAt(P.x);
       if (gy == null || gy === NONE) { P.on = false; P.plat = null; P.vy = 0; }
-      else if (gy > P.y) { if (gy - P.y <= dx * 1.3 + 2) P.y = gy; else { P.on = false; P.plat = null; P.vy = 0; } }
-      else if (gy < P.y) { if (P.y - gy <= 10) P.y = gy; else { P.x = x0; } }
+      else if (gy > P.y) { if (gy - P.y <= Math.abs(dx) * 1.3 + 2) P.y = gy; else { P.on = false; P.plat = null; P.vy = 0; } }
+      else if (gy < P.y) { if (P.y - gy <= 10) P.y = gy; else { P.x = x0; P.vx = 0; } }
     }
     if (!P.on) {
       P.vy += (P.hold && P.vy < 0 ? 900 : 1150) * dt; P.y += P.vy * dt;
       const ga = gAt(P.x);
-      if (ga !== NONE && P.y > ga + 4 && y0 > ga + 4 && gAt(x0) === NONE) P.x = x0; // Wand im Loch
+      if (ga !== NONE && y0 > ga + 6) { P.x = x0; P.vx = 0; } // Wand: Klippe oder Lochrand
       if (P.vy >= 0) {
         for (const p of plats) if (P.x > p.x - 4 && P.x < p.x + p.w + 4 && y0 <= p.y + 1 && P.y >= p.y) { P.y = p.y; P.vy = 0; P.on = true; P.plat = p; dust(P.x, P.y, 3); break; }
         const gb = gAt(P.x);
@@ -602,7 +615,7 @@ window.Game = (() => {
     }
     if (P.on) P.jumps = 0;
     if (P.inv > 0) P.inv -= dt;
-    if (P.y > VH + 40) { P.hearts--; beep('hit'); if (P.hearts <= 0) { state = 'dead'; return; } respawn(P.x + 10, false); }
+    if (P.y > VH + 40) { P.hearts--; P.hits++; beep('hit'); if (P.hearts <= 0) { state = 'dead'; return; } respawn(P.x + 10, false); }
     // Gefahren
     const bx0 = P.x - 5, bx1 = P.x + 5, by0 = P.y - 38, by1 = P.y - 2;
     for (const o of haz) {
@@ -631,13 +644,14 @@ window.Game = (() => {
     const z = zoneAt(P.x); if (z !== lastZone) { lastZone = z; banner = { txt: ZONES[z].name, t: 0 }; }
     banner.t += dt;
     if (P.x >= END && P.on) {
-      state = 'win'; winT = 0; beep('win');
-      const b = best(); if (!b || run < b.time) { try { localStorage.setItem('dd-best2', JSON.stringify({ time: run, coins: P.coins, pop: P.pop })); } catch (e) {} }
+      state = 'win'; winT = 0; beep('win'); P.spd = Math.max(0, P.vx);
+      const sc = score(), b = best(); if (!b || sc > b.score || (sc === b.score && run < b.time)) { try { localStorage.setItem('dd-best3', JSON.stringify({ score: sc, time: run })); } catch (e) {} }
       showBest();
+      try { dispatchEvent(new CustomEvent('dd-win', { detail: { score: sc, coins: P.coins, pop: P.pop, hits: P.hits, time: Math.round(run * 10) / 10, max: maxScore() } })); } catch (e) {}
     }
     camTo(dt);
   }
-  function camTo(dt) { const want = state === 'win' ? P.x - 34 : P.x - VW * .28; cam += (want - cam) * Math.min(1, dt * 6); cam = clamp(cam, 0, LEN - VW); }
+  function camTo(dt) { const want = state === 'win' ? P.x - 34 : P.x - VW * (P.face < 0 ? .62 : .32); cam += (want - cam) * Math.min(1, dt * 6); cam = clamp(cam, 0, LEN - VW); }
 
   /* ---------- Zeichnen ---------- */
   function layer(L, f, offX = 0) { const ox = Math.round(cam * f + offX); g.drawImage(L, ox, 0, VW, VH, 0, 0, VW, VH); return ox; }
@@ -702,12 +716,13 @@ window.Game = (() => {
     const blink = P.inv > 0 && Math.floor(t * 14) % 2;
     if (!blink) {
       if (state === 'win' && P.spd < 6) spr('mor_cheer', [3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4][Math.floor(winT * 9) % 12], P.x - cr, P.y);
-      else if (!P.on && state === 'run') spr('mor_run', P.vy < 0 ? 3 : 13, P.x - cr, P.y);
-      else spr('mor_run', state === 'title' ? Math.floor(t * 12) : Math.floor(P.dist / 4.2), P.x - cr, P.y);
+      else if (!P.on && state === 'run') spr('mor_run', P.vy < 0 ? 3 : 13, P.x - cr, P.y, P.face < 0);
+      else if (Math.abs(P.vx) > 8 && state !== 'title') spr('mor_run', Math.floor(P.dist / 4.2), P.x - cr, P.y, P.face < 0);
+      else spr('mor_std', 0, P.x - cr, P.y);
     }
     for (const q of parts) { g.fillStyle = q.c; g.fillRect(Math.round(q.conf ? q.x - cr : q.x - cr), Math.round(q.y), q.conf ? 2 : 1, q.conf ? 2 : 1); }
   }
-  const CROWD = [['kim', 46, 'KIM'], ['anna', 68, 'ANNA'], ['aaron', 94, 'AARON'], ['jiyun', 108, 'JIYUN'], ['jannis', 132, 'JANNIS'], ['noah', 156, 'NOAH'], ['bucket', 171, 'BUCKET'], ['paul', 195, 'PAUL'], ['tom', 219, 'TOM'], ['katha', 235, 'KATHA'], ['daniel', 261, 'DANIEL'], ['david', 277, 'DAVID']];
+  const CROWD = [['kim', 46, 'KIM'], ['anna', 68, 'ANNA'], ['aaron', 94, 'AARON'], ['jiyoon', 108, 'JIYOON'], ['yannis', 132, 'YANNIS'], ['noah', 156, 'NOAH'], ['buket', 171, 'BUKET'], ['paul', 195, 'PAUL'], ['tom', 219, 'TOM'], ['katha', 235, 'KATHA'], ['daniel', 261, 'DANIEL'], ['david', 277, 'DAVID']];
   const crowdF = () => clamp((VW - 84) / 280, .72, 1);
   const crowdX = ox => END + 40 + Math.round(ox * crowdF());
   function crowd(cr) {
@@ -738,7 +753,7 @@ window.Game = (() => {
     g.fillStyle = '#f0ecd8'; g.fillRect(bx + Math.round(bw * clamp(P.x / END, 0, 1)) - 1, by - 2, 3, 7);
     // Abdunkeln für Overlays (geditherter Schleier)
     if (state === 'title' || state === 'paused' || state === 'dead' || (state === 'win' && winT > 1.4)) {
-      if (state === 'win') { const w = Math.min(VW - 16, 300), x0 = Math.round(VW / 2 - w / 2); g.fillStyle = '#0b0d0a'; g.fillRect(x0, 4, w, 56); g.fillStyle = '#f2c66d'; g.fillRect(x0, 4, w, 1); g.fillRect(x0, 59, w, 1); g.fillRect(x0, 4, 1, 56); g.fillRect(x0 + w - 1, 4, 1, 56); }
+      if (state === 'win') { const w = Math.min(VW - 8, 330), x0 = Math.round(VW / 2 - w / 2); g.fillStyle = '#0b0d0a'; g.fillRect(x0, 4, w, 62); g.fillStyle = '#f2c66d'; g.fillRect(x0, 4, w, 1); g.fillRect(x0, 65, w, 1); g.fillRect(x0, 4, 1, 62); g.fillRect(x0 + w - 1, 4, 1, 62); }
       else g.drawImage(DITH, 0, 0, VW, VH, 0, 0, VW, VH);
       if (state !== 'win') { g.fillStyle = 'rgba(6,8,6,.35)'; g.fillRect(0, 0, VW, VH); }
     }
@@ -746,13 +761,13 @@ window.Game = (() => {
   }
   function fitSize(str, max) { return ptw(str, 2) <= max ? 2 : 1; }
   function hudText() {
-    if (state !== 'win') { ptext(String(P.coins), 38, 5, 1, '#f0ecd8'); ptext(String(P.pop), 74, 5, 1, '#f0ecd8'); ptext(fmt(run), VW - 5, 5, 1, '#f0ecd8', 'right'); }
+    if (state !== 'win') { ptext(String(P.coins), 38, 5, 1, '#f0ecd8'); ptext(String(P.pop), 74, 5, 1, '#f0ecd8'); ptext(String(score()), VW - 40, 5, 1, '#f2c66d', 'right'); ptext(fmt(run), VW - 5, 5, 1, '#9aa695', 'right'); }
     if (state === 'run' && banner.t < 2.6 && lastZone > 0) ptext(banner.txt, VW / 2, 39, fitSize(banner.txt, VW - 30), banner.txt.startsWith('HERZ') ? '#ff8a7a' : '#f2c66d', 'center');
     const mid = (a, b, c) => { const L = a.split('|'); let y = 52; for (const l of L) { const s = fitSize(l, VW - 20); ptext(l, VW / 2, y, s, '#f0ecd8', 'center'); y += 8 * s + 6; } ptext(b, VW / 2, y + 10, 1, '#f2c66d', 'center'); if (c) { const cs = c.split('|'); cs.forEach((q, i) => ptext(q, VW / 2, y + 28 + i * 12, 1, '#9aa695', 'center')); } };
-    if (state === 'title') mid('MORITZ MUSS|INS KINO', 'TIPPEN ODER LEERTASTE', 'MÜNZEN + POPCORN SAMMELN|ALLEM ANDEREN AUSWEICHEN|2 LEBEN + 1 HERZ UNTERWEGS');
+    if (state === 'title') mid('MORITZ MUSS|INS KINO', 'TIPPEN ODER TASTE DRÜCKEN', 'PFEILTASTEN LAUFEN · LEERTASTE SPRINGEN|MÜNZE 10 · POPCORN 50 · TREFFER -100|2 LEBEN + 1 HERZ UNTERWEGS');
     else if (state === 'paused') mid('PAUSE', 'TIPPEN ZUM WEITERSPIELEN');
     else if (state === 'dead') mid('GAME OVER', 'TIPPEN: NOCHMAL VON VORN', `DOOM IST ENTTÄUSCHT. ${Math.round(clamp(P.x / END, 0, 1) * 100)} % GESCHAFFT.`);
-    else if (state === 'win' && winT > 1.4) { ptext('GESCHAFFT!', VW / 2, 10, 2, '#f2c66d', 'center'); ptext(`${fmt(run)} · ${P.coins}/${total.coins} MÜNZEN · ${P.pop}/${total.pops} POPCORN`, VW / 2, 32, 1, '#f0ecd8', 'center'); ptext(winT > 3.5 ? 'TIPPEN FÜR NOCHMAL' : 'DOOM IST ZUFRIEDEN.', VW / 2, 45, 1, '#9aa695', 'center'); }
+    else if (state === 'win' && winT > 1.4) { ptext('GESCHAFFT!', VW / 2, 9, 2, '#f2c66d', 'center'); ptext(`SCORE ${score()} VON ${maxScore()}`, VW / 2, 29, 1, '#f2c66d', 'center'); ptext(`${P.coins}/${total.coins} MÜNZEN · ${P.pop}/${total.pops} POPCORN · ${P.hits} TREFFER · ${fmt(run)}`, VW / 2, 41, 1, '#f0ecd8', 'center'); ptext(winT > 4.5 ? 'TIPPEN FÜR NOCHMAL' : 'UNTEN IN DIE BESTENLISTE EINTRAGEN', VW / 2, 53, 1, '#9aa695', 'center'); }
     if (state === 'win' && winT > 1.2) { const rows = 3; CROWD.forEach(([n, ox, nm], i) => ptext(nm, crowdX(ox) - Math.round(cam), 180 + (i % rows) * 9, 1, '#f2c66d', 'center')); }
     if (state === 'title' && !built) ptext('LADE …', VW / 2, VH - 30, 1, '#9aa695', 'center');
   }

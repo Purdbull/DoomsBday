@@ -407,10 +407,28 @@ a{color:inherit}
 @media(max-width:599px){.screen canvas{aspect-ratio:4/3}}
 .gctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .gctl .btn{flex:1 1 120px;background:transparent;color:var(--paper);border-color:#4a544a;font-size:21px}
-.jumpbig{display:none}
-@media(max-width:760px),(pointer:coarse){.jumpbig{display:flex;width:100%;min-height:78px;margin-top:10px;background:var(--paper);color:var(--ink);border-color:var(--paper);font-size:34px;user-select:none;-webkit-user-select:none;touch-action:none}}
+.pad{display:none}
+@media(max-width:760px),(pointer:coarse){.pad{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;margin-top:10px;user-select:none;-webkit-user-select:none}.pad .btn{min-height:78px;background:transparent;color:var(--paper);border-color:#5a645a;font-size:30px;touch-action:none;-webkit-touch-callout:none}.pad .btn:active{background:#2a302a}.pad .jump{background:var(--paper);color:var(--ink);border-color:var(--paper)}}
 .ghelp{font-size:15px;color:#aab4a3;margin-top:22px;max-width:70ch}
 .ghelp b{color:var(--paper)}
+.board{background:var(--paper);color:var(--ink);margin-top:26px;padding:clamp(18px,4vw,32px);position:relative}
+.board h3{font:clamp(30px,6vw,40px)/1 var(--fd);text-transform:uppercase;margin:0 0 6px}
+.board .hint{font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:0}
+#scoreForm{border:2px solid var(--ink);padding:14px 16px;margin-bottom:22px;background:#e9e6d6}
+.sf-score{margin:0 0 10px;font:22px/1.1 var(--fb);letter-spacing:.08em;text-transform:uppercase}
+.sf-score b{font:400 34px/1 var(--fd);margin-left:6px}
+.sf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.sf-row input{width:100%;font:18px var(--ft);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 2px;min-height:46px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ranks{list-style:none;margin:0;padding:0;counter-reset:r}
+.ranks li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-bottom:1px dashed #8a8774;counter-increment:r}
+.ranks li::before{content:counter(r) ".";font:26px/1 var(--fd)}
+.ranks li.none{display:block;color:var(--ink2)}.ranks li.none::before{content:none}
+.ranks .nm{font-weight:700;overflow-wrap:anywhere}
+.ranks .sc{font:26px/1 var(--fd);text-align:right;white-space:nowrap}
+.ranks .dt{grid-column:2/4;font-size:13px;color:var(--ink2)}
+.ranks li.me .nm::after{content:" (du)";font-weight:400;color:var(--stamp)}
+.ranks li:nth-child(1)::before{color:#9a7a1a}
 #best{font:20px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;color:#aab4a3;margin:0 0 12px}
 </style>
 <div class="gwrap">
@@ -419,13 +437,23 @@ a{color:inherit}
   <p>Doom hat entschieden: Moritz muss es von der Party über den Kaiserstuhl bis ins Kino schaffen. Doom hat Hindernisse gelegt. Vor dem Kino warten die Freunde.</p>
   <p id="best"></p>
   <div class="screen"><canvas id="game" aria-label="Jump-'n'-Run: Moritz läuft zum Kino. Tippen oder Leertaste zum Springen."></canvas></div>
-  <button class="btn jumpbig" id="jumpBtn" type="button">Springen</button>
+  <div class="pad"><button class="btn" id="leftBtn" type="button" aria-label="Nach links laufen">◀</button><button class="btn" id="rightBtn" type="button" aria-label="Nach rechts laufen">▶</button><button class="btn jump" id="jumpBtn" type="button">Springen</button></div>
   <div class="gctl">
     <button class="btn" id="gPause" type="button">Pause</button>
     <button class="btn" id="gRestart" type="button">Neu starten</button>
     <button class="btn" id="gSound" type="button" aria-pressed="true">Ton an</button>
   </div>
-  <p class="ghelp"><b>Springen:</b> tippen, Leertaste oder ↑, in der Luft nochmal für den Doppelsprung. <b>Sammeln:</b> nur Münzen und Popcorn. Alles andere auf dem Weg ist ein Hindernis: Stolpersteine, Kisten, rollende Weinfässer, Wespen, Drohnen, Meteoriten, Pylonen. <b>Nur zwei Leben.</b> Im Sturm liegt ein Herz: Damit holst du dir einmal ein verlorenes Leben zurück. Sind beide weg, geht es ganz von vorn los.</p>
+  <p class="ghelp"><b>Laufen:</b> ← → oder A/D, am Handy die Pfeil-Knöpfe. <b>Springen:</b> Leertaste, ↑ oder „Springen“, in der Luft nochmal für den Doppelsprung. <b>Punkte:</b> Münze 10, Popcorn 50, jeder Treffer −100. Wer alles einsammelt und nie getroffen wird, hat den höchsten Score. <b>Sammeln:</b> nur Münzen und Popcorn. Alles andere auf dem Weg ist ein Hindernis: Stolpersteine, Kisten, rollende Weinfässer, Wespen, Drohnen, Meteoriten, Pylonen. <b>Nur zwei Leben.</b> Im Sturm liegt ein Herz: Damit holst du dir einmal ein verlorenes Leben zurück. Sind beide weg, geht es ganz von vorn los.</p>
+  <div class="board">
+    <form id="scoreForm" hidden novalidate>
+      <p class="sf-score">Dein Score: <b id="sfScore">0</b></p>
+      <div class="sf-row"><label class="sr" for="sfName">Dein Name</label><input id="sfName" maxlength="16" autocomplete="nickname" placeholder="Dein Name"><button class="btn" id="sfSave" type="submit">Eintragen</button></div>
+      <p class="err" id="sfErr"></p>
+    </form>
+    <h3>Bestenliste</h3>
+    <p class="hint" id="boardNote"></p>
+    <ol class="ranks" id="ranks"><li class="none">Noch niemand im Ziel. Doom wartet.</li></ol>
+  </div>
 </div>
 </section>
 </main>

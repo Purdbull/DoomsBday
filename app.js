@@ -246,6 +246,48 @@ async function firebaseDb(cfg) {
     doc: p => { const [c, id] = p.split('/'); const r = fs.doc(d, c, id); return { set: data => fs.setDoc(r, data), delete: () => fs.deleteDoc(r) }; }
   };
 }
+/* ---------- Bestenliste ---------- */
+let scores = [], boardShared = false, pending = null;
+const myScores = () => store.get('dd-myscores', []);
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function renderBoard() {
+  const list = (boardShared ? scores : store.get('dd-localscores', []))
+    .filter(e => typeof e.score === 'number' && e.name)
+    .sort((x, y) => (y.score - x.score) || ((x.time || 999) - (y.time || 999))).slice(0, 15);
+  const ol = $('#ranks'); ol.textContent = '';
+  if (!list.length) { ol.append(h('li', { class: 'none', text: 'Noch niemand im Ziel. Doom wartet.' })); return; }
+  const mine = myScores();
+  for (const e of list) ol.append(h('li', { class: mine.includes(e.id) || e.local ? 'me' : null },
+    h('span', { class: 'nm', text: e.name }), h('span', { class: 'sc', text: String(e.score) }),
+    h('span', { class: 'dt', text: `${e.coins ?? 0} Münzen · ${e.pop ?? 0} Popcorn · ${e.hits ?? 0} Treffer · ${fmtT(e.time || 0)}` })));
+  $('#boardNote').textContent = boardShared ? '' : 'Diese Liste ist nur auf deinem Gerät gespeichert.';
+}
+addEventListener('dd-win', e => {
+  pending = e.detail;
+  $('#sfScore').textContent = `${pending.score} / ${pending.max}`;
+  $('#sfErr').textContent = ''; $('#sfName').value = store.get('dd-name', '');
+  $('#scoreForm').hidden = false;
+});
+addEventListener('dd-reset', () => { pending = null; $('#scoreForm').hidden = true; });
+$('#scoreForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const err = $('#sfErr'), name = $('#sfName').value.trim().slice(0, 16);
+  if (!pending) return;
+  if (!name) { err.textContent = 'Doom will deinen Namen wissen.'; $('#sfName').focus(); return; }
+  store.set('dd-name', name);
+  const entry = { name, score: pending.score, coins: pending.coins, pop: pending.pop, hits: pending.hits, time: pending.time, ts: Date.now() };
+  $('#sfSave').disabled = true;
+  let saved = false;
+  if (db && boardShared) {
+    try { const ref = await db.collection('scores').add(entry); store.set('dd-myscores', [...myScores(), ref.id]); saved = true; }
+    catch (e) { console.warn(e); }
+  }
+  if (!saved) { const loc = store.get('dd-localscores', []); loc.push({ ...entry, local: true }); store.set('dd-localscores', loc); }
+  $('#sfSave').disabled = false; pending = null; $('#scoreForm').hidden = true;
+  renderBoard();
+});
+renderBoard();
+
 async function initDb() {
   const fb = window.FB_CONFIG;
   if (fb && fb.apiKey && fb.projectId) {
@@ -274,6 +316,8 @@ function subscribeAll() {
   sub('rides', v => rides = v.filter(r => r.seats > 0));
   sub('seats', v => seats = v);
   sub('asks', v => asks = v);
+  boardShared = true;
+  db.collection('scores').onSnapshot(snap => { scores = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderBoard(); }, e => { console.warn(e); boardShared = false; renderBoard(); });
 }
 render();
 initDb();
