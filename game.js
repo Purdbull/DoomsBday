@@ -82,6 +82,7 @@ window.Game = (() => {
       }
       return c;
     });
+    S.bigHeart = pmap(['.RR...RR.', 'RwrR.RrrR', 'RwrrRrrrR', 'RrrrrrrrR', '.RrrrrrR.', '..RrrrR..', '...RrR...', '....R....'], { R: '#9a2a22', r: '#e04a3a', w: '#ffd0c8' });
     S.heart = [pmap(['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], { r: '#d0473a', R: '#ffb0a0' }),
                pmap(['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], { r: '#3a3e3a' })];
     S.beacon = [0, 1].map(on => pmap(['.ggg.', 'gLLLg', 'gLLLg', '.ggg.', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '..p..', '.ppp.', 'ppppp'], { g: '#2a2e2c', L: on ? '#f2c66d' : '#4a4f4c', p: '#3a3e3a' }));
@@ -112,7 +113,7 @@ window.Game = (() => {
   const zoneAt = x => x >= 6600 ? 4 : x >= 4850 ? 3 : x >= 3250 ? 2 : x >= 1500 ? 1 : 0;
 
   /* ---------- Level ---------- */
-  let G, plats, haz, coins, pops, deco, total;
+  let G, plats, haz, coins, pops, deco, total, heartItem;
   const LD = { smoke: [], tvLight: null, mid: null };
   function buildLevel() {
     seed = 22122026;
@@ -195,6 +196,8 @@ window.Game = (() => {
     flat(LEN - x);
     // keine Gefahren auf schrägem Boden oder über Löchern
     haz = haz.filter(o => o.type === 'wasp' || o.type === 'drone' || o.type === 'meteor' || o.type === 'barrel' || (G[o.x] !== NONE && G[o.x + 10] === G[o.x] && G[o.x - 4] === G[o.x]));
+    { const p = plats.find(q => q.z === 2 && q.x > 3400) || plats.find(q => q.z === 2);
+      heartItem = p ? { x: Math.round(p.x + p.w / 2), y: p.y - 16, got: false } : { x: 3500, y: (G[3500] !== NONE ? G[3500] : 176) - 34, got: false }; }
     total = { coins: coins.length, pops: pops.length };
   }
 
@@ -501,7 +504,7 @@ window.Game = (() => {
   const best = () => { try { return JSON.parse(localStorage.getItem('dd-best2') || 'null'); } catch (e) { return null; } };
   function showBest() { const b = best(), el = document.getElementById('best'); if (el) el.textContent = b ? `Bestzeit ${fmt(b.time)} · ${b.coins} Münzen · ${b.pop} Popcorn` : ''; }
   function reset() {
-    for (const c of coins) c.got = false; for (const p of pops) p.got = false;
+    for (const c of coins) c.got = false; for (const p of pops) p.got = false; if (heartItem) heartItem.got = false;
     for (const o of haz) { o.dead = false; if (o.type === 'meteor') { o.st = 0; o.t = 0; } if (o.type === 'barrel') { o.x = o.home; o.act = false; o.vx = undefined; o.rot = 0; o.y = gAt(o.x); } }
     cam = 0; t = 0; run = 0; cpIdx = -1; lastZone = -1; winT = 0; parts = [];
     P = { x: 150, y: 176, vy: 0, on: true, plat: null, jumps: 0, inv: 0, hearts: 2, coins: 0, pop: 0, dist: 0, hold: false, spd: 0 };
@@ -624,6 +627,7 @@ window.Game = (() => {
     }
     for (const c of coins) if (!c.got && Math.abs(P.x - c.x) < 9 && c.y > P.y - 44 && c.y < P.y + 2) { c.got = true; P.coins++; beep('coin'); sparkle(c.x, c.y, '#f2c14e'); }
     for (const p of pops) if (!p.got && Math.abs(P.x - p.x) < 10 && p.y > P.y - 46 && p.y < P.y + 4) { p.got = true; P.pop++; beep('pop'); sparkle(p.x, p.y, '#f0ecd8'); }
+    if (heartItem && !heartItem.got && P.hearts < 2 && Math.abs(P.x - heartItem.x) < 11 && heartItem.y > P.y - 48 && heartItem.y < P.y + 6) { heartItem.got = true; P.hearts++; beep('cp'); sparkle(heartItem.x, heartItem.y, '#e04a3a'); banner = { txt: 'HERZ ZURÜCK!', t: 0 }; }
     const z = zoneAt(P.x); if (z !== lastZone) { lastZone = z; banner = { txt: ZONES[z].name, t: 0 }; }
     banner.t += dt;
     if (P.x >= END && P.on) {
@@ -679,6 +683,7 @@ window.Game = (() => {
     // Sammelsachen
     for (const c of coins) { if (c.got || !vis(c.x)) continue; g.drawImage(S.coin[Math.floor(t * 8 + c.x * .1) % 4], c.x - cr - 5, Math.round(c.y - 5 + Math.sin(t * 4 + c.x) * 1)); }
     for (const p of pops) { if (p.got || !vis(p.x)) continue; const by = Math.round(p.y - 6 + Math.sin(t * 3 + p.x) * 1.5); g.drawImage(S.pop, p.x - cr - 5, by); if (Math.sin(t * 6 + p.x) > .7) { g.fillStyle = '#fff'; g.fillRect(p.x - cr + 4, by - 1, 1, 1); } }
+    if (heartItem && !heartItem.got && vis(heartItem.x)) { const by = Math.round(heartItem.y - 5 + Math.sin(t * 4) * 2); g.drawImage(S.bigHeart, heartItem.x - cr - 5, by); if (P.hearts >= 2) { g.fillStyle = 'rgba(10,13,10,.45)'; g.fillRect(heartItem.x - cr - 5, by, 11, 10); } else if (Math.sin(t * 8) > .5) { g.fillStyle = '#fff'; g.fillRect(heartItem.x - cr + 4, by - 1, 1, 1); } }
     // Gefahren
     for (const o of haz) {
       if (o.dead || !vis(o.x)) continue; const sx = Math.round(o.x - cr);
@@ -742,9 +747,9 @@ window.Game = (() => {
   function fitSize(str, max) { return ptw(str, 2) <= max ? 2 : 1; }
   function hudText() {
     if (state !== 'win') { ptext(String(P.coins), 38, 5, 1, '#f0ecd8'); ptext(String(P.pop), 74, 5, 1, '#f0ecd8'); ptext(fmt(run), VW - 5, 5, 1, '#f0ecd8', 'right'); }
-    if (state === 'run' && banner.t < 2.6 && lastZone > 0) ptext(banner.txt, VW / 2, 39, fitSize(banner.txt, VW - 30), '#f2c66d', 'center');
+    if (state === 'run' && banner.t < 2.6 && lastZone > 0) ptext(banner.txt, VW / 2, 39, fitSize(banner.txt, VW - 30), banner.txt.startsWith('HERZ') ? '#ff8a7a' : '#f2c66d', 'center');
     const mid = (a, b, c) => { const L = a.split('|'); let y = 52; for (const l of L) { const s = fitSize(l, VW - 20); ptext(l, VW / 2, y, s, '#f0ecd8', 'center'); y += 8 * s + 6; } ptext(b, VW / 2, y + 10, 1, '#f2c66d', 'center'); if (c) { const cs = c.split('|'); cs.forEach((q, i) => ptext(q, VW / 2, y + 28 + i * 12, 1, '#9aa695', 'center')); } };
-    if (state === 'title') mid('MORITZ MUSS|INS KINO', 'TIPPEN ODER LEERTASTE', 'MÜNZEN + POPCORN SAMMELN|ALLEM ANDEREN AUSWEICHEN|NUR 2 LEBEN, DANN VON VORN');
+    if (state === 'title') mid('MORITZ MUSS|INS KINO', 'TIPPEN ODER LEERTASTE', 'MÜNZEN + POPCORN SAMMELN|ALLEM ANDEREN AUSWEICHEN|2 LEBEN + 1 HERZ UNTERWEGS');
     else if (state === 'paused') mid('PAUSE', 'TIPPEN ZUM WEITERSPIELEN');
     else if (state === 'dead') mid('GAME OVER', 'TIPPEN: NOCHMAL VON VORN', `DOOM IST ENTTÄUSCHT. ${Math.round(clamp(P.x / END, 0, 1) * 100)} % GESCHAFFT.`);
     else if (state === 'win' && winT > 1.4) { ptext('GESCHAFFT!', VW / 2, 10, 2, '#f2c66d', 'center'); ptext(`${fmt(run)} · ${P.coins}/${total.coins} MÜNZEN · ${P.pop}/${total.pops} POPCORN`, VW / 2, 32, 1, '#f0ecd8', 'center'); ptext(winT > 3.5 ? 'TIPPEN FÜR NOCHMAL' : 'DOOM IST ZUFRIEDEN.', VW / 2, 45, 1, '#9aa695', 'center'); }
@@ -777,6 +782,6 @@ window.Game = (() => {
   return {
     show() { visible = true; size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     hide() { visible = false; if (state === 'run') { state = 'paused'; syncBtn(); } },
-    _debug: { get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, L: () => ({ G, haz, plats, coins }), press, release, get built() { return built; }, setX(x) { P.x = x; P.y = gAt(x); cam = x - VW * .28; } }
+    _debug: { get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, L: () => ({ G, haz, plats, coins, heartItem }), press, release, get built() { return built; }, setX(x) { P.x = x; P.y = gAt(x); cam = x - VW * .28; } }
   };
 })();

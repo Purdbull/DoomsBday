@@ -41,39 +41,6 @@ tick(); setInterval(tick, 1000);
 /* ---------- Geschwärzte Stelle ---------- */
 $('#redact').addEventListener('click', e => e.currentTarget.classList.toggle('open'));
 
-/* ---------- Dresscode-Palette ---------- */
-const PAL = [
-  { n: 'Giftgrün', hex: '#39FF14', t: 'Neon, das fast von selbst leuchtet. Perfekt für Shirt, Mütze, Socken oder ein Knicklicht.' },
-  { n: 'Smaragd', hex: '#0F9D58', t: 'Sattes, klares Grün für Pulli, Hoodie, Hemd oder Kleid.' },
-  { n: 'Tannengrün', hex: '#174A31', t: 'Dunkel und edel: Mantel, Schal, Strickjacke. Passt zum Dezember.' },
-  { n: 'Oliv', hex: '#5B6B2E', t: 'Der Bunker-Look: Cargohose, Parka, Cap.' },
-  { n: 'Stahl', hex: '#9AA7A0', t: 'Metall-Akzente: Silberkette, Uhr, Glitzer, Gürtelschnalle. Rüstung light.' },
-  { n: 'Bunker\u00ADschwarz', hex: '#0B110D', t: 'Die Basis, auf der Grün knallt. Schwarz geht immer dazu.' }
-];
-let swSel = 0;
-function renderPal() {
-  const pal = $('#pal'); pal.textContent = '';
-  PAL.forEach((p, i) => pal.append(h('button', { class: 'sw', type: 'button', 'aria-pressed': String(i === swSel), on: { click: () => { swSel = i; renderPal(); } } },
-    h('span', { class: 'chip', style: `background:${p.hex}` }),
-    h('b', { text: p.n }), h('code', { text: p.hex }))));
-  const p = PAL[swSel], det = $('#swdet'); det.textContent = '';
-  det.append(h('b', { text: p.n.replace('\u00AD', '') + ': ' }), p.t);
-}
-renderPal();
-
-/* ---------- Outfit-Check ---------- */
-const ITEMS = [['Oberteil', 25], ['Hose', 15], ['Jacke', 15], ['Mütze', 10], ['Schal', 8], ['Schuhe', 8], ['Socken', 7], ['Schmuck', 6], ['Nagellack', 6], ['Metall', 5], ['Knicklicht', 5], ['Make-up', 5]];
-let picked = new Set(store.get('dd-outfit', []));
-function renderChips() {
-  const c = $('#chips'); c.textContent = '';
-  ITEMS.forEach(([n]) => c.append(h('button', { type: 'button', 'aria-pressed': String(picked.has(n)), on: { click: () => { picked.has(n) ? picked.delete(n) : picked.add(n); store.set('dd-outfit', [...picked]); renderChips(); } } }, h('i', { text: picked.has(n) ? '[X]' : '[ ]' }), n)));
-  const sc = Math.min(100, ITEMS.filter(([n]) => picked.has(n)).reduce((a, [, w]) => a + w, 0));
-  const full = Math.round(sc / 10);
-  $('#meterBar').textContent = '■'.repeat(full) + '□'.repeat(10 - full);
-  $('#pct').textContent = sc + ' %';
-  $('#verdict').textContent = sc === 0 ? 'Kein Grün. Doom ist ungehalten.' : sc < 30 ? 'Pflicht erfüllt. Doom duldet es.' : sc < 60 ? 'Ordentlich getarnt. Doom nickt.' : sc < 90 ? 'Doom ist beeindruckt.' : 'Würdig für Latveria.';
-}
-renderChips();
 
 /* ---------- Ansichten (Hash) ---------- */
 const VIEWS = ['start', 'fahrten', 'spiel'];
@@ -81,7 +48,7 @@ function route() {
   const hsh = location.hash.slice(1);
   const v = VIEWS.includes(hsh) ? hsh : 'start';
   VIEWS.forEach(n => $('#v-' + n).classList.toggle('on', n === v));
-  document.querySelectorAll('.tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('.tabs a[data-v]').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (window.Game) v === 'spiel' ? Game.show() : Game.hide();
   const anchor = !VIEWS.includes(hsh) && hsh && document.getElementById(hsh);
   if (anchor) anchor.scrollIntoView(); else window.scrollTo(0, 0);
