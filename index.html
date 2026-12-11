@@ -335,6 +335,15 @@ a{color:inherit}
 .ask b{display:block}.ask span{font-size:15px;color:var(--ink2)}
 .own{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .own .btn,.ask .btn{font-size:19px;min-height:44px;padding:8px 14px 6px}
+.mebox{margin:14px 0 0;padding:12px 14px;border:2px solid var(--ink);background:#e9e6d6;display:grid;gap:2px}
+.mebox b{font:22px/1.1 var(--fb);letter-spacing:.06em;text-transform:uppercase}
+.mebox span{font-size:15px;color:var(--ink2)}
+.ride.me{background:linear-gradient(90deg,#d3d8c2,transparent 70%);margin:0 -10px;padding-left:10px;padding-right:10px}
+.tag{display:inline-block;margin-top:6px;font:15px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;background:var(--stamp);color:var(--paper);padding:4px 7px 2px}
+.join.one{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.linkish{appearance:none;background:none;border:0;padding:8px 0;min-height:44px;font:15px var(--ft);color:var(--ink2);text-decoration:underline;cursor:pointer}
+.pax li.me{font-weight:700}
+.ask.me b{color:var(--stamp)}
 </style>
 <div class="dark-head">
   <p class="pre">Anlage D</p>
@@ -348,6 +357,7 @@ a{color:inherit}
   </div>
   <div class="manifest"><span><b id="stD">0</b>Fahrer</span><span><b id="stF">0</b>freie Plätze</span><span><b id="stA">0</b>suchen noch</span></div>
   <p class="dbstat" id="dbstat"><span>Verbinde mit der Fahrtenliste …</span></p>
+  <p class="mebox" id="meBox" hidden aria-live="polite"></p>
 
   <div class="fwrap">
     <div>
@@ -402,7 +412,18 @@ a{color:inherit}
 .gwrap .pre{text-align:left}
 .gwrap h2{font:clamp(44px,11vw,84px)/.9 var(--fd);text-transform:uppercase;margin:8px 0 12px}
 .gwrap>p{color:#aab4a3;margin:0 0 18px;max-width:60ch}
-.screen{background:#000;border:1px solid #2b332b;padding:6px}
+.screen{background:#000;border:1px solid #2b332b;padding:6px;position:relative}
+.gover{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(10,13,10,.92);border-top:2px solid #f2c66d;padding:12px clamp(10px,3vw,20px);display:grid;gap:8px;color:var(--paper)}
+.gover .sf-score{margin:0;font:20px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:#aab4a3}
+.gover .sf-score b{font:400 30px/1 var(--fd);color:#f2c66d;margin-left:8px}
+.gover .sf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.gover .sf-row input{width:100%;font:17px var(--ft);color:var(--paper);background:transparent;border:0;border-bottom:2px solid var(--paper);border-radius:0;padding:8px 2px;min-height:44px}
+.gover .sf-row input::placeholder{color:#7f8a7b}
+.gover .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);font-size:21px;min-height:46px}
+.gover .again{background:transparent;color:var(--paper);border-color:#5a645a}
+.gover .err{color:#ff8a7a;margin:0;min-height:0;font-size:14px}
+.gover .sf-done{margin:0;font:20px/1.2 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:#f2c66d}
+@media(max-width:599px){.gover{padding:8px 10px;gap:6px}.gover .sf-score b{font-size:24px}.gover .btn{font-size:19px;min-height:42px}}
 .screen canvas{display:block;width:100%;aspect-ratio:16/9;background:#020402;touch-action:none;image-rendering:pixelated;cursor:pointer}
 @media(max-width:599px){.screen canvas{aspect-ratio:4/3}}
 .gctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -414,7 +435,6 @@ a{color:inherit}
 .board{background:var(--paper);color:var(--ink);margin-top:26px;padding:clamp(18px,4vw,32px);position:relative}
 .board h3{font:clamp(30px,6vw,40px)/1 var(--fd);text-transform:uppercase;margin:0 0 6px}
 .board .hint{font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:0}
-#scoreForm{border:2px solid var(--ink);padding:14px 16px;margin-bottom:22px;background:#e9e6d6}
 .sf-score{margin:0 0 10px;font:22px/1.1 var(--fb);letter-spacing:.08em;text-transform:uppercase}
 .sf-score b{font:400 34px/1 var(--fd);margin-left:6px}
 .sf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
@@ -436,7 +456,17 @@ a{color:inherit}
   <h2>Moritz muss ins Kino</h2>
   <p>Doom hat entschieden: Moritz muss es von der Party über den Kaiserstuhl bis ins Kino schaffen. Doom hat Hindernisse gelegt. Vor dem Kino warten die Freunde.</p>
   <p id="best"></p>
-  <div class="screen"><canvas id="game" aria-label="Jump-'n'-Run: Moritz läuft zum Kino. Tippen oder Leertaste zum Springen."></canvas></div>
+  <div class="screen"><canvas id="game" aria-label="Jump-'n'-Run: Moritz läuft zum Kino. Tippen oder Leertaste zum Springen."></canvas>
+    <div class="gover" id="gOver" hidden>
+      <form id="scoreForm" hidden novalidate>
+        <p class="sf-score">Dein Score <b id="sfScore">0</b></p>
+        <div class="sf-row"><label class="sr" for="sfName">Dein Name</label><input id="sfName" maxlength="16" autocomplete="nickname" placeholder="Dein Name"><button class="btn" id="sfSave" type="submit">In die Bestenliste</button></div>
+        <p class="err" id="sfErr"></p>
+      </form>
+      <p class="sf-done" id="sfDone" hidden></p>
+      <button class="btn again" id="ovRestart" type="button">Nochmal spielen</button>
+    </div>
+  </div>
   <div class="pad"><button class="btn" id="leftBtn" type="button" aria-label="Nach links laufen">◀</button><button class="btn" id="rightBtn" type="button" aria-label="Nach rechts laufen">▶</button><button class="btn jump" id="jumpBtn" type="button">Springen</button></div>
   <div class="gctl">
     <button class="btn" id="gPause" type="button">Pause</button>
@@ -445,11 +475,6 @@ a{color:inherit}
   </div>
   <p class="ghelp"><b>Laufen:</b> ← → oder A/D, am Handy die Pfeil-Knöpfe. <b>Springen:</b> Leertaste, ↑ oder „Springen“, in der Luft nochmal für den Doppelsprung. <b>Punkte:</b> Münze 10, Popcorn 50, jeder Treffer −100. Wer alles einsammelt und nie getroffen wird, hat den höchsten Score. <b>Sammeln:</b> nur Münzen und Popcorn. Alles andere auf dem Weg ist ein Hindernis: Stolpersteine, Kisten, rollende Weinfässer, Wespen, Drohnen, Meteoriten, Pylonen. <b>Nur zwei Leben.</b> Im Sturm liegt ein Herz: Damit holst du dir einmal ein verlorenes Leben zurück. Sind beide weg, geht es ganz von vorn los.</p>
   <div class="board">
-    <form id="scoreForm" hidden novalidate>
-      <p class="sf-score">Dein Score: <b id="sfScore">0</b></p>
-      <div class="sf-row"><label class="sr" for="sfName">Dein Name</label><input id="sfName" maxlength="16" autocomplete="nickname" placeholder="Dein Name"><button class="btn" id="sfSave" type="submit">Eintragen</button></div>
-      <p class="err" id="sfErr"></p>
-    </form>
     <h3>Bestenliste</h3>
     <p class="hint" id="boardNote"></p>
     <ol class="ranks" id="ranks"><li class="none">Noch niemand im Ziel. Doom wartet.</li></ol>

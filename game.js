@@ -534,8 +534,7 @@ window.Game = (() => {
     if (!built) return;
     if (state === 'title') { state = 'run'; beep('cp'); return; }
     if (state === 'paused') { state = 'run'; syncBtn(); return; }
-    if (state === 'dead') { reset(); state = 'run'; return; }
-    if (state === 'win' && winT > 4.5) { reset(); state = 'run'; return; }
+    if (state === 'dead' || state === 'win') return; // Ende: nur über die Knöpfe neu starten
     if (state !== 'run') return;
     P.hold = true;
     if (P.on) { P.vy = -335; P.on = false; P.plat = null; P.jumps = 1; beep('jump'); dust(P.x, P.y, 4); }
@@ -570,10 +569,11 @@ window.Game = (() => {
   const gAt = x => G[clamp(Math.round(x), 0, LEN - 1)];
   function dust(x, y, n) { for (let i = 0; i < n; i++) parts.push({ x: x - 4 + Math.random() * 8, y: y - 1, vx: (Math.random() - .5) * 30, vy: -Math.random() * 30, life: .35, c: '#c4bfac' }); }
   function sparkle(x, y, c) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; parts.push({ x, y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 50, life: .3, c }); } }
+  function die() { state = 'dead'; try { dispatchEvent(new CustomEvent('dd-dead', { detail: { score: score(), pct: Math.round(clamp(P.x / END, 0, 1) * 100) } })); } catch (e) {} }
   function hurt() {
     if (P.inv > 0) return;
     P.hearts--; P.hits++; P.inv = 1.4; beep('hit');
-    if (P.hearts <= 0) state = 'dead';
+    if (P.hearts <= 0) die();
   }
   function respawn(x0, full) {
     let x = Math.round(x0);
@@ -615,7 +615,7 @@ window.Game = (() => {
     }
     if (P.on) P.jumps = 0;
     if (P.inv > 0) P.inv -= dt;
-    if (P.y > VH + 40) { P.hearts--; P.hits++; beep('hit'); if (P.hearts <= 0) { state = 'dead'; return; } respawn(P.x + 10, false); }
+    if (P.y > VH + 40) { P.hearts--; P.hits++; beep('hit'); if (P.hearts <= 0) { die(); return; } respawn(P.x + 10, false); }
     // Gefahren
     const bx0 = P.x - 5, bx1 = P.x + 5, by0 = P.y - 38, by1 = P.y - 2;
     for (const o of haz) {
@@ -790,8 +790,8 @@ window.Game = (() => {
     const mid = (a, b, c) => { const L = a.split('|'); let y = 52; for (const l of L) { const s = fitSize(l, VW - 20); ptext(l, VW / 2, y, s, '#f0ecd8', 'center'); y += 8 * s + 6; } ptext(b, VW / 2, y + 10, 1, '#f2c66d', 'center'); if (c) { const cs = c.split('|'); cs.forEach((q, i) => ptext(q, VW / 2, y + 28 + i * 12, 1, '#9aa695', 'center')); } };
     if (state === 'title') mid('MORITZ MUSS|INS KINO', 'TIPPEN ODER TASTE DRÜCKEN', 'PFEILTASTEN LAUFEN · LEERTASTE SPRINGEN|MÜNZE 10 · POPCORN 50 · TREFFER -100|2 LEBEN + 1 HERZ UNTERWEGS');
     else if (state === 'paused') mid('PAUSE', 'TIPPEN ZUM WEITERSPIELEN');
-    else if (state === 'dead') mid('GAME OVER', 'TIPPEN: NOCHMAL VON VORN', `DOOM IST ENTTÄUSCHT. ${Math.round(clamp(P.x / END, 0, 1) * 100)} % GESCHAFFT.`);
-    else if (state === 'win' && winT > 1.4) { ptext('GESCHAFFT!', VW / 2, 9, 2, '#f2c66d', 'center'); ptext(`SCORE ${score()} VON ${maxScore()}`, VW / 2, 29, 1, '#f2c66d', 'center'); ptext(`${P.coins}/${total.coins} MÜNZEN · ${P.pop}/${total.pops} POPCORN · ${P.hits} TREFFER · ${fmt(run)}`, VW / 2, 41, 1, '#f0ecd8', 'center'); ptext(winT > 4.5 ? 'TIPPEN FÜR NOCHMAL' : 'UNTEN IN DIE BESTENLISTE EINTRAGEN', VW / 2, 53, 1, '#9aa695', 'center'); }
+    else if (state === 'dead') mid('GAME OVER', 'DOOM IST ENTTÄUSCHT.', `${Math.round(clamp(P.x / END, 0, 1) * 100)} % GESCHAFFT · SCORE ${score()}`);
+    else if (state === 'win' && winT > 1.4) { ptext('GESCHAFFT!', VW / 2, 9, 2, '#f2c66d', 'center'); ptext(`SCORE ${score()} VON ${maxScore()}`, VW / 2, 29, 1, '#f2c66d', 'center'); ptext(`${P.coins}/${total.coins} MÜNZEN · ${P.pop}/${total.pops} POPCORN · ${P.hits} TREFFER · ${fmt(run)}`, VW / 2, 41, 1, '#f0ecd8', 'center'); ptext('DOOM IST ZUFRIEDEN.', VW / 2, 53, 1, '#9aa695', 'center'); }
     if (state === 'win' && winT > 1.2) { const rows = 3; CROWD.forEach(([n, ox, nm], i) => ptext(nm, crowdX(ox) - Math.round(cam), 180 + (i % rows) * 9, 1, '#f2c66d', 'center')); }
     if (state === 'title' && !built) ptext('LADE …', VW / 2, VH - 30, 1, '#9aa695', 'center');
   }
@@ -821,6 +821,7 @@ window.Game = (() => {
   return {
     show() { visible = true; size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     hide() { visible = false; if (state === 'run') { state = 'paused'; syncBtn(); } },
+    restart() { if (!built) return; reset(); state = 'run'; syncBtn(); },
     _debug: { get cam() { return cam; }, get P() { return P; }, get state() { return state; }, set state(v) { state = v; }, L: () => ({ G, haz, plats, coins, heartItem }), press, release, get built() { return built; }, setX(x) { P.x = x; P.y = gAt(x); look = VW * LOOK; lookDir = 1; cam = x + look - VW / 2; } }
   };
 })();

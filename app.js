@@ -111,19 +111,35 @@ function applyRO() {
   render();
 }
 
+/* Wer bin ich? Gerätekennung + gemerkter Name (nur in diesem Browser) */
+const DEV = (() => { let v = store.get('dd-dev', ''); if (!v) { v = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set('dd-dev', v); } return v; })();
+const myName = () => store.get('dd-name', '');
+const setName = n => { if (n) store.set('dd-name', n); };
+const isMine = (kind, e) => !!e && (e.dev === DEV || own[kind].includes(e.id));
+const canDel = (kind, e) => isOwner || isMine(kind, e);
+const mySeat = () => seats.find(s => isMine('seats', s) && rides.some(r => r.id === s.ride));
+const myRide = () => rides.find(r => isMine('rides', r));
+const myAsk = () => asks.find(x => isMine('asks', x));
+function prefillNames() { const n = myName(); for (const s of ['#dName', '#aName']) if (!$(s).value) $(s).value = n; }
+
 $('#fDrive').addEventListener('submit', async ev => {
   ev.preventDefault();
   const err = $('#dErr'); err.textContent = '';
   const name = $('#dName').value.trim();
   if (!name) { err.textContent = 'Bitte gib deinen Namen ein.'; $('#dName').focus(); return; }
   if (!db) { err.textContent = 'Die Liste ist gerade nicht erreichbar. Nimm den WhatsApp-Link.'; return; }
+  setName(name);
   const back = backVal();
-  const data = { name, seats: nSeats, from: $('#dFrom').value.trim(), back, drop: back === 'drop' ? $('#dDrop').value.trim() : '', meet: back === 'home' ? $('#dMeet').value.trim() : '', note: $('#dNote').value.trim(), ts: Date.now() };
+  const data = { name, seats: nSeats, from: $('#dFrom').value.trim(), back, drop: back === 'drop' ? $('#dDrop').value.trim() : '', meet: back === 'home' ? $('#dMeet').value.trim() : '', note: $('#dNote').value.trim(), ts: Date.now(), dev: DEV };
   $('#dSave').disabled = true;
   try {
     if (editing) { await db.doc('rides/' + editing).set(data); }
-    else { const ref = await db.collection('rides').add(data); own.rides.push(ref.id); saveOwn(); }
-    editing = null; $('#fDrive').reset(); nSeats = 3; showSeats(); $('#wDrop').hidden = false; $('#wHome').hidden = true;
+    else {
+      const ref = await db.collection('rides').add(data); own.rides.push(ref.id); saveOwn();
+      const s = mySeat(); if (s) await db.doc('seats/' + s.id).delete();   // wer fährt, sitzt nicht woanders
+      const x = myAsk(); if (x) await db.doc('asks/' + x.id).delete();
+    }
+    editing = null; $('#fDrive').reset(); nSeats = 3; showSeats(); $('#wDrop').hidden = false; $('#wHome').hidden = true; prefillNames();
     $('#dSave').textContent = 'Fahrt eintragen'; err.textContent = 'Eingetragen. Deine Fahrt steht jetzt in der Liste.';
   } catch (e) { failWrite(e, err); }
   $('#dSave').disabled = readOnly;
@@ -135,10 +151,12 @@ $('#fAsk').addEventListener('submit', async ev => {
   const name = $('#aName').value.trim();
   if (!name) { err.textContent = 'Bitte gib deinen Namen ein.'; $('#aName').focus(); return; }
   if (!db) { err.textContent = 'Die Liste ist gerade nicht erreichbar. Nimm den WhatsApp-Link.'; return; }
+  if (myAsk()) { err.textContent = 'Du suchst schon einen Platz. Dein Gesuch steht unten.'; return; }
+  setName(name);
   $('#aSave').disabled = true;
   try {
-    const ref = await db.collection('asks').add({ name, to: $('#aTo').value.trim(), ts: Date.now() });
-    own.asks.push(ref.id); saveOwn(); $('#fAsk').reset(); err.textContent = 'Eingetragen. Die Fahrer sehen dich jetzt.';
+    const ref = await db.collection('asks').add({ name, to: $('#aTo').value.trim(), ts: Date.now(), dev: DEV });
+    own.asks.push(ref.id); saveOwn(); $('#aTo').value = ''; err.textContent = 'Eingetragen. Die Fahrer sehen dich jetzt.';
   } catch (e) { failWrite(e, err); }
   $('#aSave').disabled = readOnly;
 });
@@ -146,19 +164,27 @@ $('#fAsk').addEventListener('submit', async ev => {
 $('#q').addEventListener('input', render);
 $('#onlyFree').addEventListener('change', render);
 
-const mine = (kind, id) => isOwner || own[kind].includes(id);
 async function del(path, kind, id) {
   try { await db.doc(path).delete(); own[kind] = own[kind].filter(x => x !== id); saveOwn(); }
   catch (e) { failWrite(e, $('#aErr')); }
 }
-async function join(ride, name, errEl, askId) {
+// Ich fahre mit: alten Platz und eigenes Gesuch automatisch aufräumen
+async function join(ride, name, errEl) {
   const taken = seats.filter(s => s.ride === ride.id).length;
   if (taken >= ride.seats) { errEl.textContent = 'Schade, die Fahrt ist schon voll.'; return; }
   try {
-    const ref = await db.collection('seats').add({ ride: ride.id, name, ts: Date.now() });
-    if (!askId) { own.seats.push(ref.id); store.set('dd-name', name); saveOwn(); }
-    else await db.doc('asks/' + askId).delete();
+    const old = mySeat();
+    const ref = await db.collection('seats').add({ ride: ride.id, name, ts: Date.now(), dev: DEV });
+    own.seats.push(ref.id); setName(name); saveOwn();
+    if (old) await db.doc('seats/' + old.id).delete();
+    const x = myAsk(); if (x) await db.doc('asks/' + x.id).delete();
   } catch (e) { failWrite(e, errEl); }
+}
+// Fahrer nimmt jemanden aus den Gesuchen mit: der Platz gehört dann dem Suchenden
+async function take(ride, ask, errEl) {
+  if (seats.filter(s => s.ride === ride.id).length >= ride.seats) { errEl.textContent = 'Deine Fahrt ist schon voll.'; return; }
+  try { await db.collection('seats').add({ ride: ride.id, name: ask.name, ts: Date.now(), dev: ask.dev || '' }); await db.doc('asks/' + ask.id).delete(); }
+  catch (e) { failWrite(e, errEl); }
 }
 function startEdit(r) {
   editing = r.id; setTab(true);
@@ -169,15 +195,27 @@ function startEdit(r) {
   $('#dSave').textContent = 'Änderung speichern'; $('#fDrive').scrollIntoView({ behavior: 'smooth', block: 'start' }); waUpdate();
 }
 
+let nameEdit = false;
 function render() {
+  prefillNames();
   const live = rides.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
   const seatsOf = id => seats.filter(s => s.ride === id);
   const free = live.reduce((a, r) => a + Math.max(0, (r.seats || 0) - seatsOf(r.id).length), 0);
   $('#stD').textContent = live.length; $('#stF').textContent = free; $('#stA').textContent = asks.length;
+  const write = db && !readOnly, seat = mySeat(), mine = myRide(), ask = myAsk();
+
+  // Wo stehe ich gerade?
+  const me = $('#meBox'); me.textContent = '';
+  if (write && (seat || mine || ask)) {
+    const r = seat && live.find(x => x.id === seat.ride);
+    me.hidden = false;
+    me.append(h('b', { text: mine ? 'Du fährst selbst.' : seat ? `Du fährst bei ${r ? r.name : '…'} mit.` : 'Du suchst noch einen Platz.' }),
+      h('span', { text: mine ? `${seatsOf(mine.id).length} von ${mine.seats} Plätzen belegt.` : seat ? 'Andere Fahrt? Einfach dort auf „Hierher wechseln“ tippen.' : 'Sobald du irgendwo mitfährst, verschwindet dein Gesuch von selbst.' }));
+  } else me.hidden = true;
 
   const q = $('#q').value.trim().toLowerCase(), only = $('#onlyFree').checked;
   const list = live.filter(r => {
-    if (only && seatsOf(r.id).length >= r.seats) return false;
+    if (only && seatsOf(r.id).length >= r.seats && !(seat && seat.ride === r.id) && !isMine('rides', r)) return false;
     return !q || [r.name, r.from, r.drop, r.meet, r.note].join(' ').toLowerCase().includes(q);
   });
   const box = $('#rides'); box.textContent = '';
@@ -185,14 +223,14 @@ function render() {
   else if (!list.length) {
     box.append(h('p', { class: 'empty' }, live.length ? 'Keine passende Fahrt. Filter lockern oder ein Gesuch eintragen.' : 'Noch keine Fahrten eingetragen. Wer fährt, tippt oben auf „Ich fahre“.'));
   }
-  const myRides = live.filter(r => own.rides.includes(r.id));
   for (const r of list) {
-    const pax = seatsOf(r.id), left = Math.max(0, r.seats - pax.length);
+    const pax = seatsOf(r.id), left = Math.max(0, r.seats - pax.length), ownRide = isMine('rides', r), here = seat && seat.ride === r.id;
     const seatIcons = h('div', { class: 'seats', 'aria-label': `${left} von ${r.seats} Plätzen frei` });
     for (let i = 0; i < r.seats; i++) seatIcons.append(h('i', { class: i < pax.length ? 'f' : 'o' }));
-    const card = h('article', { class: 'ride' },
+    const card = h('article', { class: 'ride' + (ownRide || here ? ' me' : '') },
       h('div', { class: 'top' },
-        h('div', {}, h('h3', { text: r.name || 'Fahrer' }), r.from ? h('div', { class: 'from', text: 'Wohnt in ' + r.from }) : null,
+        h('div', {}, h('h3', { text: (r.name || 'Fahrer') }), ownRide ? h('div', { class: 'tag', text: 'Deine Fahrt' }) : here ? h('div', { class: 'tag', text: 'Hier fährst du mit' }) : null,
+          r.from ? h('div', { class: 'from', text: 'Wohnt in ' + r.from }) : null,
           h('div', { class: 'from', text: left ? `${left} ${left === 1 ? 'Platz' : 'Plätze'} frei` : 'Voll' })),
         seatIcons),
       r.back === 'home'
@@ -201,20 +239,31 @@ function render() {
       r.note ? h('p', { class: 'note', text: r.note }) : null);
     if (pax.length) {
       const ul = h('ul', { class: 'pax', 'aria-label': 'Fährt mit' });
-      for (const p of pax) ul.append(h('li', {}, h('span', { text: p.name }),
-        db && !readOnly && (mine('seats', p.id) || own.rides.includes(r.id)) ? h('button', { type: 'button', 'aria-label': p.name + ' austragen', on: { click: () => del('seats/' + p.id, 'seats', p.id) } }, '×') : null));
+      for (const p of pax) {
+        const mineP = isMine('seats', p);
+        ul.append(h('li', { class: mineP ? 'me' : null }, h('span', { text: p.name + (mineP ? ' (du)' : '') }),
+          write && !mineP && (ownRide || isOwner) ? h('button', { type: 'button', 'aria-label': p.name + ' aus deiner Fahrt entfernen', on: { click: () => del('seats/' + p.id, 'seats', p.id) } }, '×') : null));
+      }
       card.append(ul);
     }
-    if (db && !readOnly && left > 0) {
-      const inp = h('input', { placeholder: 'Dein Name', maxlength: '40', 'aria-label': 'Dein Name zum Mitfahren' });
-      inp.value = store.get('dd-name', '');
-      const err = h('p', { class: 'err' });
-      const b = h('button', { class: 'btn', type: 'button', on: { click: () => { const n = inp.value.trim(); if (!n) { err.textContent = 'Name fehlt.'; inp.focus(); return; } join(r, n, err); } } }, 'Mitfahren');
-      card.append(h('div', { class: 'join' }, inp, b), err);
+    const err = h('p', { class: 'err' });
+    if (write && here) {
+      card.append(h('div', { class: 'own' }, h('button', { class: 'btn alt', type: 'button', on: { click: () => del('seats/' + seat.id, 'seats', seat.id) } }, 'Austragen')));
+    } else if (write && !mine && !ownRide && left > 0) {
+      const n = myName();
+      if (n && !nameEdit) {
+        card.append(h('div', { class: 'join one' },
+          h('button', { class: 'btn', type: 'button', on: { click: () => join(r, n, err) } }, seat ? 'Hierher wechseln' : `Mitfahren als ${n}`),
+          h('button', { class: 'linkish', type: 'button', on: { click: () => { nameEdit = true; render(); } } }, 'anderer Name?')), err);
+      } else {
+        const inp = h('input', { placeholder: 'Dein Name', maxlength: '40', 'aria-label': 'Dein Name zum Mitfahren' }); inp.value = n;
+        const b = h('button', { class: 'btn', type: 'button', on: { click: () => { const v = inp.value.trim(); if (!v) { err.textContent = 'Name fehlt.'; inp.focus(); return; } nameEdit = false; join(r, v, err); } } }, 'Mitfahren');
+        card.append(h('div', { class: 'join' }, inp, b), err);
+      }
     }
-    if (db && !readOnly && mine('rides', r.id)) {
+    if (write && (ownRide || isOwner)) {
       card.append(h('div', { class: 'own' },
-        own.rides.includes(r.id) ? h('button', { class: 'btn alt', type: 'button', on: { click: () => startEdit(r) } }, 'Bearbeiten') : null,
+        ownRide ? h('button', { class: 'btn alt', type: 'button', on: { click: () => startEdit(r) } }, 'Bearbeiten') : null,
         h('button', { class: 'btn alt', type: 'button', on: { click: async () => { for (const p of pax) { try { await db.doc('seats/' + p.id).delete(); } catch (e) {} } del('rides/' + r.id, 'rides', r.id); } } }, 'Fahrt löschen')));
     }
     box.append(card);
@@ -222,13 +271,14 @@ function render() {
 
   const ab = $('#asks'); ab.textContent = '';
   if (asks.length) ab.append(h('h3', { text: 'Suchen noch einen Platz' }));
-  for (const a of asks.slice().sort((x, y) => (x.ts || 0) - (y.ts || 0))) {
-    const canTake = db && !readOnly && myRides.find(r => seatsOf(r.id).length < r.seats);
-    ab.append(h('div', { class: 'ask' },
-      h('div', {}, h('b', { text: a.name }), h('span', { text: a.to ? 'danach Richtung ' + a.to : 'Ziel offen' })),
+  for (const x of asks.slice().sort((p, q2) => (p.ts || 0) - (q2.ts || 0))) {
+    const mineA = isMine('asks', x), canTake = write && mine && seatsOf(mine.id).length < mine.seats && !mineA;
+    const err = h('p', { class: 'err' });
+    ab.append(h('div', { class: 'ask' + (mineA ? ' me' : '') },
+      h('div', {}, h('b', { text: x.name + (mineA ? ' (du)' : '') }), h('span', { text: x.to ? 'danach Richtung ' + x.to : 'Ziel offen' }), err),
       h('div', { style: 'display:flex;gap:6px' },
-        canTake ? h('button', { class: 'btn alt', type: 'button', on: { click: () => join(canTake, a.name, $('#aErr'), a.id) } }, 'Mitnehmen') : null,
-        db && !readOnly && mine('asks', a.id) ? h('button', { class: 'x', type: 'button', 'aria-label': 'Gesuch löschen', on: { click: () => del('asks/' + a.id, 'asks', a.id) } }, '×') : null)));
+        canTake ? h('button', { class: 'btn alt', type: 'button', on: { click: () => take(mine, x, err) } }, 'Mitnehmen') : null,
+        write && canDel('asks', x) ? h('button', { class: 'x', type: 'button', 'aria-label': 'Gesuch löschen', on: { click: () => del('asks/' + x.id, 'asks', x.id) } }, '×') : null)));
   }
 }
 
@@ -268,13 +318,20 @@ function renderBoard() {
     h('span', { class: 'dt', text: `${e.coins ?? 0} Münzen · ${e.pop ?? 0} Popcorn · ${e.hits ?? 0} Treffer · ${fmtT(e.time || 0)}` })));
   $('#boardNote').textContent = boardShared ? '' : 'Diese Liste ist nur auf deinem Gerät gespeichert.';
 }
+const ov = $('#gOver');
 addEventListener('dd-win', e => {
   pending = e.detail;
   $('#sfScore').textContent = `${pending.score} / ${pending.max}`;
   $('#sfErr').textContent = ''; $('#sfName').value = store.get('dd-name', '');
-  $('#scoreForm').hidden = false;
+  $('#scoreForm').hidden = false; $('#sfDone').hidden = true; ov.hidden = false;
 });
-addEventListener('dd-reset', () => { pending = null; $('#scoreForm').hidden = true; });
+addEventListener('dd-dead', e => {
+  pending = null; $('#scoreForm').hidden = true;
+  $('#sfDone').hidden = false; $('#sfDone').textContent = `Game over · ${e.detail.pct} % geschafft`;
+  ov.hidden = false;
+});
+addEventListener('dd-reset', () => { pending = null; ov.hidden = true; });
+$('#ovRestart').addEventListener('click', () => { ov.hidden = true; if (window.Game) Game.restart(); });
 $('#scoreForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const err = $('#sfErr'), name = $('#sfName').value.trim().slice(0, 16);
@@ -283,13 +340,16 @@ $('#scoreForm').addEventListener('submit', async ev => {
   store.set('dd-name', name);
   const entry = { name, score: pending.score, coins: pending.coins, pop: pending.pop, hits: pending.hits, time: pending.time, ts: Date.now() };
   $('#sfSave').disabled = true;
-  let saved = false;
+  let saved = false, id = null;
   if (db && boardShared) {
-    try { const ref = await db.collection('scores').add(entry); store.set('dd-myscores', [...myScores(), ref.id]); saved = true; }
+    try { const ref = await db.collection('scores').add(entry); id = ref.id; store.set('dd-myscores', [...myScores(), ref.id]); saved = true; }
     catch (e) { console.warn(e); }
   }
   if (!saved) { const loc = store.get('dd-localscores', []); loc.push({ ...entry, local: true }); store.set('dd-localscores', loc); }
   $('#sfSave').disabled = false; pending = null; $('#scoreForm').hidden = true;
+  const all = (saved ? [...scores.filter(x => x.id !== id), { ...entry, id }] : store.get('dd-localscores', [])).sort((x, y) => (y.score - x.score) || ((x.time || 999) - (y.time || 999)));
+  const rank = all.findIndex(x => x.score === entry.score && x.name === entry.name && x.ts === entry.ts) + 1;
+  $('#sfDone').hidden = false; $('#sfDone').textContent = rank ? `Eingetragen: Platz ${rank}!` : 'Eingetragen!';
   renderBoard();
 });
 renderBoard();
